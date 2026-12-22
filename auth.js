@@ -475,7 +475,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.19 ERROR]",
+    var lines=["[DEV 1.20 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -1547,12 +1547,14 @@
       '<label class="f">3. '+t("accessPerson")+'</label>'+
       hybridChoiceHtml("accessPersonChoice",opts,id,
         t("accessPerson"),null,true);
-    if(canManageAccess()&&m.role!=="manager"&&!m.is_self){
+    if(canManageAccess()){
       var type=accessTypeOf(accessPersonTypeSel);
       var perms=memberPermsOf(o,m);
-      var accessOn=!!perms[type.access];
+      var fixedAccess=m.role==="manager";
+      var accessOn=fixedAccess||!!perms[type.access];
       var viewOn=accessOn||!!perms[type.view];
-      var grantLocked=!!type.managerGrant&&!canDesignateAccess();
+      var grantLocked=fixedAccess||
+        (!!type.managerGrant&&!canDesignateAccess());
       var typeOpts=ACCESS_TYPES.map(function(x){
         return {value:x.id,label:t(x.label),primary:t(x.label)};
       });
@@ -1568,11 +1570,13 @@
         'id="accessPersonAccessTick"'+(accessOn?" checked":"")+
         (grantLocked?" disabled":"")+'><span>'+
         t("accessAccess")+'</span></label>'+
-        (grantLocked?'<p class="small">'+
+        (fixedAccess?'<p class="small">'+
+          t("accessManagerFixed")+'</p>':
+          grantLocked?'<p class="small">'+
           t("accessOnlyManagerGrant")+'</p>':"")+
-        '<button class="bigBtn teal" type="button" '+
+        (fixedAccess?"":'<button class="bigBtn teal" type="button" '+
         'data-save-user-perms="'+esc(id)+'">'+
-        t("saveUserPerms")+'</button>';
+        t("saveUserPerms")+'</button>');
     }
     var finIds=(financialRows||[]).map(function(x){
       return x.membership_id||x.id;});
@@ -2372,7 +2376,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.19 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.20 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
