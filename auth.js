@@ -469,13 +469,13 @@
     if (/failed to fetch|networkerror|load failed|network request failed/.test(hay)) return t("errNetwork");
     return t("errAuthGeneric");
   }
-  /* DEV 1.11 only: programming-language diagnostics. The normal
+  /* DEV 1.12 only: programming-language diagnostics. The normal
      build keeps simple in-place messages. */
   function diagnosticError(e, step) {
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.11 ERROR]",
+    var lines=["[DEV 1.12 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -513,7 +513,7 @@
   host.addEventListener("click",function(ev){
     var el=ev.target&&ev.target.closest?ev.target.closest("button,a,input,select,textarea,[data-org-tab]"):null;
     if(!el)return;
-    /* 2.91/DEV 1.11: a new action clears stale messages first, so an
+    /* 2.91/DEV 1.12: a new action clears stale messages first, so an
        old deleted/sent note never sits beside the new result. The
        handler for this click then sets only its own message. */
     msg=""; msgErr=false; inviteEmailState={};
@@ -1324,12 +1324,15 @@
       (pg.hasMore?'<button class="bigBtn light" type="button" id="orgListMore">'+t("showMore")+'</button>':'')+
       '</section>';
   }
-  /* ورژن 2.95/DEV 1.11: timezone, currency and organization language
+  /* ورژن 2.95/DEV 1.12: timezone, currency and organization language
      live only in organization create/edit (Davoud Dec 21). */
   function ownerSettingsHtml(){
     var o=selectedOrg();
-    if(!o) return "";
-    return '<section class="card" id="inviteTemplateSettings">'+inviteMessageHtml(o)+'</section>';
+    var reset='<section class="card" id="resetSettingsCard">'+
+      '<p class="small">'+esc(ps("dangerHint"))+'</p>'+
+      '<button type="button" class="bigBtn light" id="resetSettingsBtn">'+esc(ps("resetSettings"))+'</button></section>';
+    if(!o) return reset;
+    return '<section class="card" id="inviteTemplateSettings">'+inviteMessageHtml(o)+'</section>'+reset;
   }
   function inviteRolesHtml(o){
     if(!o||!canManageAccess()) return "";
@@ -2171,7 +2174,7 @@
   }
   /* ورژن 2.82: in-place message placement (see msgSeq note). */
   function cleanMsgText(text){
-    /* DEV 1.11: never sanitize diagnostics. In DEV 1.0 this normal-build
+    /* DEV 1.12: never sanitize diagnostics. In DEV 1.0 this normal-build
        cleaner matched words such as "constraint" inside the diagnostic
        payload and replaced the whole accept error with the simple
        Persian generic message. */
@@ -2179,7 +2182,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.11 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.12 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
