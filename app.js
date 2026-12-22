@@ -3,9 +3,9 @@
    (Supabase). */
 var WG_LANG_ORDER = ["en","fr","tr","fa","az","es","ru","ar","pa","hi","zh","it","tl","uk"];
 var WG_HEADER = {
-  en:{title:"Work Hours Group DEV",version:"DEV 1.51"},
-  fa:{title:"ساعت کاری گروهی DEV",version:"DEV 1.51"},
-  tr:{title:"Grup Çalışma Saatleri DEV",version:"DEV 1.51"}
+  en:{title:"Work Hours Group DEV",version:"DEV 1.52"},
+  fa:{title:"ساعت کاری گروهی DEV",version:"DEV 1.52"},
+  tr:{title:"Grup Çalışma Saatleri DEV",version:"DEV 1.52"}
 };
 /* ورژن 2.49: language is per signed-in user on a shared device
    (same leak as the pinned organizations). Signed out, the device
