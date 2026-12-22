@@ -475,7 +475,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.66 ERROR]",
+    var lines=["[DEV 1.67 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -2473,7 +2473,8 @@
   }
   function reportHtml(o){
     var person=selectedReportPerson(o);
-    var actions=!person.is_self&&person.can_manage?
+    var actions=person.can_manage&&
+      (!person.is_self||canReportOthers(o)||canManualClock(o))?
       saleFormHtml(o,true)+manualClockHtml(o,true):"";
     return reportPersonHtml(o)+clockTableHtml(o)+
       ownPayReportHtml(o)+actions;
@@ -3530,7 +3531,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.66 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.67 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
@@ -3700,7 +3701,7 @@
     }
     if ((b = document.getElementById("saleSaveBtn"))) b.onclick = saveOwnSale;
     if ((b = document.getElementById("saleCancelBtn"))) b.onclick = function(){editingSaleId="";render();};
-    Array.prototype.forEach.call(document.querySelectorAll("[data-edit-sale]"),function(btn){btn.onclick=function(){editingSaleId=btn.getAttribute("data-edit-sale");if(selectedReportPerson(activeOrg()).is_self){orgTab="clock";savePref("org-tab",orgTab);}render();var el=document.getElementById("saleCard");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start",behavior:"smooth"});};});
+    Array.prototype.forEach.call(document.querySelectorAll("[data-edit-sale]"),function(btn){btn.onclick=function(){editingSaleId=btn.getAttribute("data-edit-sale");if(orgTab!=="report"&&selectedReportPerson(activeOrg()).is_self){orgTab="clock";savePref("org-tab",orgTab);}render();var el=document.getElementById("saleCard");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start",behavior:"smooth"});};});
     Array.prototype.forEach.call(document.querySelectorAll("[data-delete-sale]"),function(btn){btn.onclick=function(){deleteOwnSale(btn.getAttribute("data-delete-sale"));};});
     if ((b = document.getElementById("manualClockSaveBtn"))) b.onclick = saveManualClock;
     if ((b = document.getElementById("manualClockCancelBtn"))) b.onclick = function(){editingManualClockId="";render();};
