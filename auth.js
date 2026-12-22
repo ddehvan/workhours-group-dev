@@ -475,7 +475,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.53 ERROR]",
+    var lines=["[DEV 1.54 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -928,6 +928,11 @@
   function canEditUsers(){ var o=activeOrg();
     return !!(spaces&&o&&!spaces.owner&&!isOrgBlocked(o)&&
       (o.myRole==="manager"||!!myPermsOf(o).manage_members)); }
+  function canSelectReportPhotoLanguage(){ var o=activeOrg();
+    if(!(spaces&&o)||spaces.owner||isOrgBlocked(o)) return false;
+    if(o.myRole==="manager") return true;
+    var perms=myPermsOf(o);
+    return !!(perms.view_reports||perms.export_payroll); }
   function photoPolicyRow(m){
     var id=m&&(m.membership_id||m.id);
     return (photoPolicyRows||[]).find(function(r){
@@ -3083,19 +3088,20 @@
   function personalSettingsHtml(){
     var o=activeOrg();
     var manager=!!(o&&spaces&&!spaces.owner&&o.myRole==="manager");
+    var showReportLang=canSelectReportPhotoLanguage();
     var v=personalSettings();
     var langOpts=WGPersonalSettings.LANGS.map(function(code){
       var label=(typeof WGLangNames!=="undefined"&&WGLangNames[lang()]&&WGLangNames[lang()][code])||code.toUpperCase();
       return {value:code,label:label,primary:label.replace(/\s*\([A-Z]{2}\)\s*$/,""),meta:code.toUpperCase()};});
     var check=function(id,key,on){
       return '<label class="checkRow"><input type="checkbox" id="'+id+'"'+(on?" checked":"")+'><span>'+esc(ps(key))+'</span></label>';};
-    return '<section class="card" id="settingsCard"><h2 id="settingsTitle">'+esc(ps("settingsTitle"))+'</h2>'+
+    return ((manager||showReportLang)?'<section class="card" id="settingsCard"><h2 id="settingsTitle">'+esc(ps("settingsTitle"))+'</h2>'+
       (manager?'<label class="f">'+esc(ps("weekStart"))+'</label>'+
       choiceHtml("weekStartSelect",[{value:"6",label:ps("saturday")},{value:"0",label:ps("sunday")},{value:"1",label:ps("monday")}],String(v.weekStart),null,ps("weekStart")):'')+
-      '<label class="f">'+esc(ps("photoLang"))+'</label>'+hybridChoiceHtml("photoLangSelect",langOpts,v.photoLang,ps("photoLang"))+
+      (showReportLang?'<label class="f">'+esc(ps("photoLang"))+'</label>'+hybridChoiceHtml("photoLangSelect",langOpts,v.photoLang,ps("photoLang")):'')+
       '<div class="unsavedWarning" id="settingsUnsaved" role="status"></div>'+
       '<button type="button" class="btn" id="saveSettingsBtn">'+esc(ps("saveSettings"))+'</button>'+
-      '</section>'+
+      '</section>':'')+
       '<section class="card" id="resetSettingsCard">'+
       '<p class="small">'+esc(ps("dangerHint"))+'</p>'+
       '<button type="button" class="bigBtn light" id="resetSettingsBtn">'+esc(ps("resetSettings"))+'</button></section>';
@@ -3108,7 +3114,7 @@
       anchor:cur.anchor,weekStart:document.getElementById("weekStartSelect")?Number(val("weekStartSelect")):cur.weekStart,
       photoOnPunch:true,locationOnPunch:true,
       savePhotoToGallery:cur.savePhotoToGallery,savePhotoInApp:true,
-      appLang:lang(),photoLang:val("photoLangSelect")},lang());
+      appLang:lang(),photoLang:document.getElementById("photoLangSelect")?val("photoLangSelect"):cur.photoLang},lang());
   }
   function loadDraftIntoForm(inv){
     var o=selectedOrg(); if(!o||!inv)return;
@@ -3309,7 +3315,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.53 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.54 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
@@ -3796,6 +3802,7 @@
     if((b=document.getElementById("resetSettingsBtn")))b.onclick=function(){
       if(!confirm(ps("confirmResetSettings"))) return;
       var resetValues=Object.assign(WGPersonalSettings.defaults("en"),WGPersonalSettings.normalizePay(personalSettings(),lang()));
+      if(!canSelectReportPhotoLanguage()) resetValues.photoLang=personalSettings().photoLang;
       savePersonalSettings(resetValues).then(function(){
         msgSeq++;msg=ps("resetSettingsDone"); msgErr=false; render();
       }).catch(function(e){ msgSeq++;msg=settingsSaveError(e); msgErr=true; render(); });
