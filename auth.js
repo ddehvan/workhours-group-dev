@@ -475,7 +475,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.56 ERROR]",
+    var lines=["[DEV 1.57 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -1271,6 +1271,15 @@
   function profileMissing(){
     var u=WGSupa.user()||{};
     return WGProfile.missing(spaces&&spaces.profile, u.user_metadata);
+  }
+  /* Davoud Dec 22: User tab opens at top while profile is incomplete;
+     with a complete profile it lands at the bottom, on Sign out. */
+  function scrollUserPanel(){
+    if(profileMissing().length){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+    var out=document.getElementById("supaOut");
+    if(!out){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+    var y=out.getBoundingClientRect().bottom+window.scrollY-window.innerHeight+120;
+    window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
   }
   function genderChoice(id, selected){
     return choiceHtml(id, [{value:"",label:t("selectGender")},
@@ -3380,7 +3389,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.56 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.57 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
@@ -3614,11 +3623,13 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-org-tab]"),function(btn){btn.onclick=function(){
       syncInviteDraftFromDom(); orgTab=btn.getAttribute("data-org-tab");
       savePref("org-tab",orgTab);
-      render(); window.scrollTo({top:0,behavior:"smooth"});
+      render();
+      if(orgTab==="user") scrollUserPanel();
+      else window.scrollTo({top:0,behavior:"smooth"});
     };});
     if((b=document.getElementById("headerUser")))b.onclick=function(){
       orgTab="user"; savePref("org-tab",orgTab);
-      render(); window.scrollTo({top:0,behavior:"smooth"});
+      render(); scrollUserPanel();
     };
     if((b=document.getElementById("openTemplateSettings")))b.onclick=function(){
       syncInviteDraftFromDom(); orgTab="settings";
