@@ -475,7 +475,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.33 ERROR]",
+    var lines=["[DEV 1.34 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -2397,7 +2397,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.33 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.34 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
