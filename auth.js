@@ -475,7 +475,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.31 ERROR]",
+    var lines=["[DEV 1.32 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -2178,7 +2178,6 @@
       choiceHtml("weekStartSelect",[{value:"6",label:ps("saturday")},{value:"0",label:ps("sunday")},{value:"1",label:ps("monday")}],String(v.weekStart),null,ps("weekStart"))+
       check("photoOnPunchInput","photoOnPunch",v.photoOnPunch)+
       check("locationOnPunchInput","locationOnPunch",v.locationOnPunch)+
-      check("savePhotoToGalleryInput","savePhotoToGallery",v.savePhotoToGallery)+
       check("savePhotoInAppInput","savePhotoInApp",v.savePhotoInApp)+
       '<label class="f">'+esc(ps("photoLang"))+'</label>'+hybridChoiceHtml("photoLangSelect",langOpts,v.photoLang,ps("photoLang"))+
       '<div class="hint" id="punchCaptureHint">'+esc(ps("punchCaptureHint"))+'</div>'+
@@ -2197,7 +2196,7 @@
     return WGPersonalSettings.normalize({rate:cur.rate,percent:cur.percent,taxRate:cur.taxRate,
       anchor:cur.anchor,weekStart:Number(val("weekStartSelect")),
       photoOnPunch:chk("photoOnPunchInput"),locationOnPunch:chk("locationOnPunchInput"),
-      savePhotoToGallery:chk("savePhotoToGalleryInput"),savePhotoInApp:chk("savePhotoInAppInput"),
+      savePhotoToGallery:cur.savePhotoToGallery,savePhotoInApp:chk("savePhotoInAppInput"),
       appLang:lang(),photoLang:val("photoLangSelect")},lang());
   }
   function loadDraftIntoForm(inv){
@@ -2398,7 +2397,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.31 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.32 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
@@ -2834,7 +2833,7 @@
       btn.onclick=function(){deleteCustomRole(btn.getAttribute("data-delete-custom-role"));};});
     /* ورژن 2.53: تنظیمات قبلی عینا، شخصی برای هر کاربر. */
     ["photoOnPunchInput",
-     "locationOnPunchInput","savePhotoToGalleryInput","savePhotoInAppInput"].forEach(function(id){
+     "locationOnPunchInput","savePhotoInAppInput"].forEach(function(id){
       var el=document.getElementById(id);
       if(el) el.addEventListener("input",function(){
         var w=document.getElementById("settingsUnsaved");
