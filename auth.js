@@ -475,7 +475,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.82 ERROR]",
+    var lines=["[DEV 1.83 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -1021,7 +1021,7 @@
       !!myPermsOf(o).view_financial_settings; }
   function canSeeAccessTab(){
     return canViewAccess()||hasFinancialView(); }
-  /* ورژن 3.69: «تعاریف» جای بخش‌ها و دسترسی‌ها است؛ پشتیبان
+  /* ورژن 3.70: «تعاریف» جای بخش‌ها و دسترسی‌ها است؛ پشتیبان
      فعلا تب ندارد (Davoud Dec 22). */
   function canSeeDefinitionsTab(){ var o=activeOrg();
     return !!(o&&(canManageBranches()||canSeeAccessTab())); }
@@ -1669,9 +1669,9 @@
     if(canManageAccess()){
       canSavePhoto=canSetPhotoPolicy(m);
       canSaveLocation=canSetLocationPolicy(m);
-      html+='<h3>'+esc(ps("photoOnPunch"))+'</h3>'+
-        photoPolicyHtml(m,"accessPhotoPolicyTick");
-      html+='<h3>'+esc(ps("locationOnPunch"))+'</h3>'+
+      /* Photo/location are controls inside the user-permissions
+         fold, not separate section headings (Davoud Dec 22). */
+      html+=photoPolicyHtml(m,"accessPhotoPolicyTick")+
         locationPolicyHtml(m,"accessLocationPolicyTick");
       if(canSaveAccessType||canSavePhoto||canSaveLocation)
         html+='<button class="bigBtn teal" type="button" '+
@@ -3008,7 +3008,7 @@
   }
   function normalizeOrgTab(tabs){
     tabs=tabs||bottomTabs();
-    /* ورژن 3.69: تب‌های قبلی بخش‌ها/دسترسی‌ها به «تعاریف»
+    /* ورژن 3.70: تب‌های قبلی بخش‌ها/دسترسی‌ها به «تعاریف»
        می‌روند و پشتیبان فعلا حذف شده است؛ نه صفحه‌ی خالی. */
     if(orgTab==="branches"||orgTab==="access")
       orgTab=tabs.some(function(tab){return tab[0]==="definitions";})?
@@ -3720,7 +3720,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.82 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.83 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
