@@ -475,7 +475,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.64 ERROR]",
+    var lines=["[DEV 1.65 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -1890,7 +1890,7 @@
     var range=clockRange(o), total=0;
     var branchName={}; (branchRows||[]).forEach(function(b){branchName[b.id]=b.name;});
     var person=selectedReportPerson(o);
-    var body=clockTableRows.map(function(r){
+    var body=clockTableRows.filter(function(r){return !person.user_id||!r.user_id||r.user_id===person.user_id;}).map(function(r){
       var h=clockDuration(r); if(h!=null)total+=h;
       var actions=(person.is_self?canManualClock(o):person.can_manage)?
         '<div class="saleActions"><button class="smallBtn" type="button" data-edit-manual-clock="'+esc(r.id)+'"'+(manualClockBusy?" disabled":"")+'>'+esc(t("editBranch"))+'</button>'+
@@ -1958,7 +1958,7 @@
     var pay=person.is_self?personalSettings():
       Object.assign(WGPersonalSettings.normalize(null,lang()),
         WGPersonalSettings.normalizePay(person.pay_settings||{},lang()));
-    var rows=payReportRows||[];
+    var rows=(payReportRows||[]).filter(function(r){return !person.user_id||!r.user_id||r.user_id===person.user_id;});
     var hours=0,salesTotal=0,commission=0,deductions=0,additions=0;
     var sales=[],dedRows=[],addRows=[];
     rows.forEach(function(r){
@@ -3532,7 +3532,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.64 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.65 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
@@ -3657,7 +3657,7 @@
     };
     Array.prototype.forEach.call(document.querySelectorAll("[data-clock-photo]"),function(btn){btn.onclick=function(){viewClockPhoto(btn.getAttribute("data-clock-photo"));};});
     if ((b = document.getElementById("reportPerson"))) b.onchange = function(){
-      reportPersonId=b.value;editingSaleId="";editingManualClockId="";
+      reportPersonId=b.value;editingSaleId="";editingManualClockId="";editingPayItemId="";clockTableRows=[];payReportRows=[];clockPhotoUrls={};render();
       loadClockRows().then(render);};
     if ((b = document.getElementById("saleCommission"))) {
       var commissionInput = b;
