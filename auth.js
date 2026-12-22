@@ -475,7 +475,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.83 ERROR]",
+    var lines=["[DEV 1.84 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -3720,7 +3720,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.83 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.84 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
@@ -3892,7 +3892,7 @@
     syncHeaderUser(u);
     syncHeaderSpaces(u);
     host.innerHTML = (u ? "" : publicHtml()) +
-      (u ? "" : '<section class="card" id="authSection"><h2>' + t(signupForm ? "signUp" : "signInTitle") + "</h2>") +
+      (u ? "" : '<section class="card" id="authSection" data-no-fold="1"><h2>' + t(signupForm ? "signUp" : "signInTitle") + "</h2>") +
       (u ? "" : '<p class="small">' + esc(status) + "</p>") +
       (u ? ""
          : (inviteLink && inviteLink.state==="invalid" ? '<p class="small">' + t("inviteLinkInvalid") + "</p>" : "") +
