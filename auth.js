@@ -475,7 +475,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.60 ERROR]",
+    var lines=["[DEV 1.62 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -3532,7 +3532,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.60 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.62 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
@@ -3659,6 +3659,47 @@
     if ((b = document.getElementById("reportPerson"))) b.onchange = function(){
       reportPersonId=b.value;editingSaleId="";editingManualClockId="";
       loadClockRows().then(render);};
+    if ((b = document.getElementById("saleCommission"))) {
+      var commissionInput = b;
+      var lastValidCommission = commissionInput.value;
+      var clampCommission = function(){
+        var cap = Number(commissionInput.max);
+        if (!isFinite(cap)) return;
+        var num = Number(commissionInput.value);
+        if (commissionInput.value === "" ||
+            (isFinite(num) && num >= 0 && num <= cap)) {
+          lastValidCommission = commissionInput.value;
+        } else {
+          commissionInput.value = lastValidCommission;
+        }
+      };
+      commissionInput.addEventListener("beforeinput", function(ev){
+        var cap = Number(commissionInput.max);
+        if (!isFinite(cap) || !ev.data) return;
+        if (ev.data.indexOf("-") >= 0) { ev.preventDefault(); return; }
+        var start = commissionInput.selectionStart, end = commissionInput.selectionEnd;
+        if (start == null || end == null) return;
+        var next = commissionInput.value.slice(0, start) + ev.data + commissionInput.value.slice(end);
+        var num = Number(next);
+        if (next !== "" && next !== "." && isFinite(num) &&
+            (num > cap || num < 0)) ev.preventDefault();
+      });
+      commissionInput.addEventListener("paste", function(ev){
+        var cap = Number(commissionInput.max);
+        var text = ev.clipboardData &&
+          ev.clipboardData.getData("text");
+        if (!isFinite(cap) || !text) return;
+        var start = commissionInput.selectionStart, end = commissionInput.selectionEnd;
+        var next = (start == null || end == null) ? text :
+          commissionInput.value.slice(0, start) + text +
+          commissionInput.value.slice(end);
+        var num = Number(next);
+        if (!isFinite(num) || num > cap || num < 0)
+          ev.preventDefault();
+      });
+      commissionInput.addEventListener("input", clampCommission);
+      commissionInput.addEventListener("change", clampCommission);
+    }
     if ((b = document.getElementById("saleSaveBtn"))) b.onclick = saveOwnSale;
     if ((b = document.getElementById("saleCancelBtn"))) b.onclick = function(){editingSaleId="";render();};
     Array.prototype.forEach.call(document.querySelectorAll("[data-edit-sale]"),function(btn){btn.onclick=function(){editingSaleId=btn.getAttribute("data-edit-sale");if(selectedReportPerson(activeOrg()).is_self){orgTab="clock";savePref("org-tab",orgTab);}render();var el=document.getElementById("saleCard");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start",behavior:"smooth"});};});
