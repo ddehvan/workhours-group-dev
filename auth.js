@@ -475,7 +475,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.50 ERROR]",
+    var lines=["[DEV 1.51 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -547,7 +547,7 @@
      removed (not migrated: whose pin it was is unknown, and giving
      it to whoever loads first would keep the leak). Language is
      handled the same way in app.js. */
-  var selectedOrgId = "", selectedSpace = "", orgTab = "invites";
+  var selectedOrgId = "", selectedSpace = "", orgTab = "clock", entryTabPending = true, entryFocusPending = false;
   /* ورژن 2.68: فضای شخصی موقتا حذف شد (Davoud Dec 21: «فضای
      شخصی را موقتا حذف کن»). UI/selection/recording are hidden and
      organizations only are used; the personal data model/code stays
@@ -583,7 +583,7 @@
     try { ["wg-pinned-orgs","wg-recent-orgs","wg-selected-org",
       "wg-selected-space","wg-org-tab"].forEach(function(k){
         localStorage.removeItem(k); }); } catch(e) {}
-    selectedOrgId=""; selectedSpace=""; orgTab="invites";
+    selectedOrgId=""; selectedSpace=""; orgTab="clock"; entryTabPending=!!uid; entryFocusPending=false;
     pinnedOrgIds=[]; recentOrgIds=[];
     /* ورژن 2.51: همه تنظیمات مختص کاربر است و جدا ذخیره می‌شود
        (Davoud Dec 20: «کاربر ۲ تنظیمات را دستکاری میکند تنظیمات
@@ -601,8 +601,7 @@
       try { selectedOrgId=localStorage.getItem(prefKey("selected-org"))||"";
         selectedSpace=localStorage.getItem(prefKey("selected-space"))||"";
         if(!PERSONAL_SPACE_ENABLED&&selectedSpace==="personal") selectedSpace="";
-        orgTab=localStorage.getItem(prefKey("org-tab"))||"invites"; } catch(e) {}
-      if(["invites","branches","orgs","access","settings","backup","user"].indexOf(orgTab)<0) orgTab="invites";
+        orgTab="clock"; } catch(e) {}
       pinnedOrgIds=storedIds(prefKey("pinned-orgs"));
       recentOrgIds=storedIds(prefKey("recent-orgs"));
     }
@@ -2532,7 +2531,7 @@
   function bottomNavHtml(){
     var tabs=bottomTabs();
     if(!tabs.some(function(tab){return tab[0]===orgTab;})) orgTab=tabs[0][0];
-    return '<nav class="orgTabs bottomNav" role="tablist" aria-label="'+esc(t("userTab"))+'">'+tabs.map(function(tab){
+    return '<nav class="orgTabs bottomNav" dir="'+((lang()==="fa"||lang()==="ar")?"rtl":"ltr")+'" role="tablist" aria-label="'+esc(t("userTab"))+'">'+tabs.map(function(tab){
       return '<button type="button" role="tab" aria-selected="'+(orgTab===tab[0])+'" class="'+(orgTab===tab[0]?"on sel":"")+'" data-org-tab="'+tab[0]+'">'+(NAV_ICONS[tab[0]]||"")+'<span>'+esc(tab[1])+'</span></button>';
     }).join("")+'</nav>';
   }
@@ -3222,7 +3221,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.50 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.51 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
@@ -3319,6 +3318,11 @@
            "</form>") +
       (u ? "" : "</section>") + (u ? spacesHtml() : "");
     bind();
+    if(entryFocusPending){
+      var entryBtn=document.querySelector('[data-org-tab="'+orgTab+'"]');
+      if(entryBtn){ entryFocusPending=false;
+        try{ entryBtn.focus({preventScroll:true}); }catch(e){ entryBtn.focus(); } }
+    }
     /* ورژن 2.82: message under its action/section, never on top. */
     var freshMsg=msgSeq!==shownMsgSeq;
     shownMsgSeq=msgSeq;
@@ -4313,6 +4317,12 @@
       }).then(function () {
         var mine=spaces.orgs;
         normalizeSelectedSpace(mine);
+        if(entryTabPending){
+          var entryTabs=bottomTabs();
+          orgTab=entryTabs.some(function(tab){return tab[0]==="clock";})?"clock":entryTabs[0][0];
+          entryTabPending=false; entryFocusPending=true;
+          savePref("org-tab",orgTab);
+        }
         if (selectedOrgId) { recentOrgIds=WGOrgSearch.touchRecent(recentOrgIds,selectedOrgId,8); saveOrgPrefs(); }
         return loadOrgData().then(render);
       })
