@@ -491,7 +491,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.24 ERROR]",
+    var lines=["[DEV 1.25 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -3030,7 +3030,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.24 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.25 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
@@ -3099,6 +3099,15 @@
       document.getElementById("headerUserEmail").textContent=u.email||""; }
   }
   function render() {
+    try { renderInner(); }
+    catch (e) {
+      /* Never a blank page: a render error shows an in-page
+         message with a reload button instead of empty space. */
+      try { host.innerHTML = '<section class="card" id="renderErrorCard"><div class="msg err" role="status">' + esc(friendly(e)) + '</div><button class="bigBtn teal" type="button" onclick="location.reload()">' + esc(t("signIn")) + '</button></section>'; }
+      catch (e2) { host.textContent = "Something went wrong. Please try again."; }
+    }
+  }
+  function renderInner() {
     loadUserPrefs();
     saveKeep();
     var u = WGSupa.user();
