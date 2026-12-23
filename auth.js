@@ -104,7 +104,7 @@
     uk:{pwMismatch:"Паролі не збігаються.",changePassword:"Змінити пароль",currentPassword:"Поточний пароль",newPassword:"Новий пароль",confirmNewPassword:"Повторіть новий пароль",pwMin:"Щонайменше 8 символів",pwLower:"Мала літера (a-z)",pwUpper:"Велика літера (A-Z)",pwDigit:"Цифра (0-9)",pwSpecial:"Спеціальний символ (наприклад ! @ # $)",pwWeak:"Пароль недостатньо надійний: щонайменше 8 символів із малою та великою літерою, цифрою і спеціальним символом.",pwChanged:"Пароль змінено.",pwCurrentWrong:"Поточний пароль неправильний.",pwSame:"Новий пароль має відрізнятися від поточного."}
   };
 
-  /* ورژن 2.16: after creating the account, go to the login page
+  /* ورژن 2.17: after creating the account, go to the login page
      (Davoud Dec 20 11:53). Success + confirmation messages, 14 languages. */
   var SIGNUP_STR = {
     en:{accountCreated:"Account created. Please sign in.",accountCreatedConfirm:"Account created. Tap the confirmation link in your email, then sign in."},
@@ -159,7 +159,7 @@
     uk:{firstName:"Ім’я",lastName:"Прізвище",phone:"Номер телефону",gender:"Стать",genderFemale:"Жінка",genderMale:"Чоловік",genderSkip:"Не хочу вказувати",selectGender:"Вибрати",profileIncomplete:"Будь ласка, заповніть профіль: ім’я, прізвище, телефон і стать.",profileSetup:"Для полів профілю потрібне одноразове оновлення бази в supabase/profile-fields.sql. Виконайте файл один раз у Supabase SQL Editor і збережіть знову.",profileNotSaved:"Не збережено: профіль не записано на сервері. Спробуйте ще раз.",phoneInvalid:"Введіть правильний номер телефону (можна з кодом країни, наприклад +1 416 555 0123).",fieldsRequired:"Ім’я та прізвище обов’язкові."}
   };
 
-  /* Auth error strings, all 14 app languages (ورژن 2.16). Supabase
+  /* Auth error strings, all 14 app languages (ورژن 2.17). Supabase
      returns English messages/codes; friendly() maps them here. */
   var AUTH_ERR_STR = {
     en:{errEmailNotConfirmed:"Email not confirmed. Please confirm your email first, then sign in.",errInvalidCredentials:"Email or password is incorrect.",errUserExists:"An account with this email already exists. Please sign in.",errWeakPassword:"Password is not strong enough.",errInvalidEmail:"Enter a valid email address.",errRateLimit:"Too many attempts. Please wait a little and try again.",errSignupsDisabled:"New sign-ups are currently disabled.",errNetwork:"Could not reach the server. Check your connection and try again.",errAuthGeneric:"Something went wrong. Please try again."},
@@ -1786,7 +1786,7 @@
     return '<section class="card" id="accessSettings" data-no-fold="1">'+
       '<details class="memberOuterFold" id="orgMembersFold"'+
       (memberFoldOpen.orgMembersFold?" open":"")+'><summary><h2>'+
-      t("orgMembersTitle")+' · '+esc(o.name)+'</h2></summary>'+
+      t("orgMembersTitle")+'</h2></summary>'+
       accessPersonHtml(o,"combo")+
       (accessBody.indexOf("accessPersonTypeChoice")>=0?
         memberNestedFold("memberAccessFold",t("accessTab"),
@@ -1808,7 +1808,7 @@
       (roleDefaultsBody?'<section class="card" '+
         'id="roleDefaultsSettings" data-no-fold="1">'+
         memberNestedFold("roleDefaultsFold",
-        t("accessTab")+" · "+esc(o.name),roleDefaultsBody)+
+        t("accessTab"),roleDefaultsBody)+
         '</section>':"");
   }
   function inviteLangOptions(){
@@ -2783,7 +2783,7 @@
         (clockPhotoPreview.error?'<div class="msg err" role="status">'+esc(friendly(clockPhotoPreview.error))+'</div>':'')+
         '<button class="bigBtn teal" id="clockPhotoKeepBtn" type="button">'+esc(t("clockPhotoKeep"))+'</button>'+
         '<button class="bigBtn light" id="clockPhotoRetakeBtn" type="button">'+esc(t("clockPhotoRetake"))+'</button></div>';
-    return '<section class="card" id="clockCard" data-no-fold="1"><h2>'+esc(t("clockTitle"))+' · '+esc(o.name)+'</h2>'+
+    return '<section class="card" id="clockCard" data-no-fold="1"><h2>'+esc(t("clockTitle"))+'</h2>'+
       '<p class="small">'+esc(clockTodayKey())+'</p><div class="clockStatus">'+esc(status)+'</div>'+branchHtml+
       '<button class="bigBtn '+(open?"danger":"teal")+'" id="clockPunchBtn" type="button"'+(clockBusy?" disabled":"")+'>'+esc(t(open?"clockOut":"clockIn"))+'</button>'+previewHtml+'</section>'+saleFormHtml(o);
   }
@@ -3612,7 +3612,7 @@
     }).join(""):'<p class="small">'+t(visibleRows.length?"noMemberMatch":"noOrgMembers")+'</p>';
     var body=(visibleRows.length?page.controls:"")+rows+(visibleRows.length?page.footer:"");
     return inner?'<div id="orgMembersCard">'+body+'</div>':
-      '<section class="card" id="orgMembersCard"><h2>'+t("orgMembersTitle")+' · '+esc(o.name)+'</h2>'+body+'</section>';
+      '<section class="card" id="orgMembersCard"><h2>'+t("orgMembersTitle")+'</h2>'+body+'</section>';
   }
 
   /* ورژن 2.53: منوی تنظیمات برنامه قبلی عینا اینجا است — same
@@ -3770,7 +3770,7 @@
       (editingBranch?'<button class="bigBtn light" id="branchCancelEdit" type="button">'+t("cancelEdit")+'</button>':''):'';
     if(editingBranch)memberFoldOpen.addBranchFold=true;
     var form=formBody?memberNestedFold("addBranchFold",editingBranch?t("editBranch"):t("addBranch"),formBody,true):'';
-    return '<section class="card" id="branchesCard"><h2>'+t("branches")+' · '+esc(o.name)+'</h2>'+list+form+'</section>';
+    return '<section class="card" id="branchesCard"><h2>'+t("branches")+'</h2>'+list+form+'</section>';
   }
   function orgPanelsHtml(){
     normalizeOrgTab();
@@ -3812,7 +3812,7 @@
     var pending=inviteRows.filter(function(i){return i.status==="pending"&&mineInvite(i)&&(!isProgramManager()||i.role==="manager");});
     var pendingPage=listPage("pendingInvites",pending,inviteDraftNow.pendingEditId); var invList=pendingPage.rows.length?pendingPage.rows.map(function(i){var st=inviteEmailState[i.id]||{};var busy=!!st.busy;var canEmail=inviteManage;return '<div class="branchRow"><div><strong>'+esc(i.invitee_name||i.email)+'</strong><div class="small">'+esc(i.email)+' · '+esc(roleLabelFor(o,i.role))+(isProgramManager()?'':' · '+esc(branchNamesOf(memberBranchIds(i))))+'</div></div><span><button class="smallBtn" type="button" data-edit-pending="'+esc(i.id)+'"'+(busy?' disabled':'')+'>'+t("editPending")+'</button> '+(canEmail?'<button class="smallBtn" type="button" data-email-invite="'+esc(i.id)+'"'+(busy?' disabled aria-busy="true"':'')+'>'+t(busy?"emailSending":"emailInvite")+'</button> ':'')+'<button class="smallBtn danger" type="button" data-cancel-invite="'+esc(i.id)+'"'+(busy?' disabled':'')+'>'+t("cancelInvite")+'</button></span></div>'+(canEmail&&st.msg?'<div id="inviteEmailStatus-'+esc(i.id)+'" class="msg '+(st.err?"err":"ok")+'" role="status">'+esc(st.msg)+'</div>':"");}).join("")+pendingPage.moreHtml:'<p class="small">'+t("noPending")+'</p>';
     var d=ensureInviteDraft(o);
-    var inviteForm=inviteManage?'<section class="card" id="inviteFormSection"><h2>'+t("invites")+' · '+esc(o.name)+'</h2>'+((spaces&&spaces.owner)?'<p class="small">'+t("transferNote")+'</p>':'')+(d.draftId?'<p class="small"><strong>'+t("draftInvites")+'</strong> · '+t("draftInviteNote")+'</p>':'')+(d.pendingEditId?'<p class="small"><strong>'+t("pendingInvites")+'</strong> · '+t("pendingEditNote")+'</p>':'')+
+    var inviteForm=inviteManage?'<section class="card" id="inviteFormSection"><h2>'+t("invites")+'</h2>'+((spaces&&spaces.owner)?'<p class="small">'+t("transferNote")+'</p>':'')+(d.draftId?'<p class="small"><strong>'+t("draftInvites")+'</strong> · '+t("draftInviteNote")+'</p>':'')+(d.pendingEditId?'<p class="small"><strong>'+t("pendingInvites")+'</strong> · '+t("pendingEditNote")+'</p>':'')+
       '<label class="f" for="inviteName">'+t("inviteName")+'</label><input id="inviteName" name="invite-name" autocomplete="off" value="'+esc(d.name)+'">'+
       '<label class="f" for="inviteEmail">'+t("inviteEmail")+'</label><input id="inviteEmail" name="invite-email" type="email" inputmode="email" autocomplete="off" value="'+esc(d.email)+'">'+
       ((d.draftId||d.pendingEditId)?'<label class="f">'+t("orgName")+'</label>'+choiceHtml("inviteOrg",dedupeOrgs(spaces.orgs||[]).map(function(x){return {value:x.id,label:x.name,meta:x.currency||""};}),d.orgChoiceId||o.id,null,t("orgName")):'')+
@@ -4725,7 +4725,7 @@
       keep.phone = f.phone; keep.gender = f.gender;
     }
   }
-  /* ورژن 2.16: the saved username must be the email, never the phone
+  /* ورژن 2.17: the saved username must be the email, never the phone
      number (Davoud Dec 20 11:56). Registration previously marked the
      locked email as plain email, so Android's password manager
      picked the phone field as the username. The email field is now
@@ -4765,7 +4765,7 @@
           return saveEmailCredential(email, pass, null)
             .then(function () { return WGSupa.ensureProfile(profile, lang()).catch(function () {}); })
             .then(function () { clearInviteParam(); location.reload(); });
-        /* ورژن 2.16: account created -> login page (Davoud Dec 20
+        /* ورژن 2.17: account created -> login page (Davoud Dec 20
            11:53). Save the profile while the auto-session exists,
            then sign out so the login form shows, email prefilled
            and password empty. Confirmation-required signups land
