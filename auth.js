@@ -491,7 +491,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.96 ERROR]",
+    var lines=["[DEV 1.97 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -1719,7 +1719,8 @@
   }
   function memberNestedFold(id,title,body){
     if(!body) body='<p class="small">'+t("noAccessUsers")+'</p>';
-    return '<details class="memberNestedFold" id="'+id+'"><summary><h3>'+
+    return '<details class="memberNestedFold" id="'+id+'"'+
+      (memberFoldOpen[id]?" open":"")+'><summary><h3>'+
       esc(title)+'</h3></summary>'+body+'</details>';
   }
   function accessHtml(o){
@@ -1753,7 +1754,8 @@
       accessMatrixHtml(o)+
       (canManageAccess()?customRolesHtml(o):"");
     return '<section class="card" id="accessSettings" data-no-fold="1">'+
-      '<details class="memberOuterFold" id="orgMembersFold"><summary><h2>'+
+      '<details class="memberOuterFold" id="orgMembersFold"'+
+      (memberFoldOpen.orgMembersFold?" open":"")+'><summary><h2>'+
       t("orgMembersTitle")+' · '+esc(o.name)+'</h2></summary>'+
       accessPersonHtml(o,"combo")+
       memberNestedFold("memberAccessFold",t("accessTab"),
@@ -2734,11 +2736,9 @@
       }),person.membership_id,t("reportPerson"))+'</section>';
   }
   function reportHtml(o){
-    /* Davoud Dec 23: ساعت‌ها، فروش، کسورات و فرم‌ها فقط داخل
-       اعضای مجموعه در تعاریف هستند؛ در گزارش تکرار نمی‌شوند.
-       گزارش برای کاربر عادی (بدون آن بخش) سر جایش می‌ماند. */
-    if(canSeeAccessTab()||canSeeOrgMembers())
-      return reportPersonHtml(o);
+    /* Davoud Dec 23: همه گزارش‌ها در تب گزارش هستند (ساعت‌ها،
+       گزارش حقوق و فروش یک بار، کسورات و اضافات و فرم‌ها)؛
+       اعضای مجموعه در تعاریف هم سر جایش می‌ماند. */
     var person=selectedReportPerson(o);
     var actions=person.can_manage&&
       (!person.is_self||canReportOthers(o)||canManualClock(o))?
@@ -3810,7 +3810,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.96 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.97 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
@@ -3854,8 +3854,12 @@
      photo preview) opens itself; messages and field errors open
      their own fold. Open state survives rerenders. */
   var sectionFoldOpen=(updateRestore&&updateRestore.sectionFoldOpen)||{};
+  var memberFoldOpen={};
   function captureFoldState(){
     if(!host||!host.querySelectorAll)return;
+    Array.prototype.forEach.call(host.querySelectorAll("details.memberOuterFold,details.memberNestedFold"),function(el){
+      if(el.id)memberFoldOpen[el.id]=!!el.open;
+    });
     Array.prototype.forEach.call(host.querySelectorAll("details.sectionFold[data-section-fold]"),function(el){
       sectionFoldOpen[el.getAttribute("data-section-fold")]=!!el.open;
     });
