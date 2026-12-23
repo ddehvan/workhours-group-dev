@@ -491,7 +491,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 2.07 ERROR]",
+    var lines=["[DEV 2.08 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -1798,8 +1798,9 @@
         t("clockTitle"),clockBody):"")+
       (salesBody?memberNestedFold("memberSalesFold",
         t("reportSalesOf"),salesBody):"")+
-      (financialBody?memberNestedFold("memberFinancialFold",
-        t("financialSettingsTitle"),financialBody):"")+
+      /* Davoud Dec 23: تنظیمات مالی نیاز نیست لانه‌ای باشد؛
+         مدیریت کسورات و اضافات مستقیم کشویی خودش است. */
+      financialBody+
       memberNestedFold("memberUserRoleFold",t("memberUserRoleSettings"),
         roleBody)+
       '</details></section>'+
@@ -3869,7 +3870,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 2.07 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 2.08 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
