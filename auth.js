@@ -491,7 +491,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.92 ERROR]",
+    var lines=["[DEV 1.93 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -3785,7 +3785,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.92 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.93 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
@@ -3900,8 +3900,7 @@
         if(h.tagName==="H3"&&node.nodeType===1&&node.tagName==="DETAILS"&&node.classList&&
            (node.classList.contains("sectionFold")||
             node.classList.contains("reportFold")))break;
-        if(node.nodeType===1&&node.hasAttribute&&
-           node.hasAttribute("data-save-access-card"))break;
+        if(node.nodeType===1&&node.tagName==="SECTION")break;
         details.appendChild(node);
         node=next;
       }
