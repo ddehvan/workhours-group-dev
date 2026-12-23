@@ -491,7 +491,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.87 ERROR]",
+    var lines=["[DEV 1.88 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -789,6 +789,8 @@
   function spacesHtml() {
     if (!spaces) return "";
     var nav=bottomNavHtml(normalizeOrgTab());
+    /* ورژن 3.75: ورود و خروج در صفحه اصلی همیشه پنل بالایی است. */
+    if(orgTab==="clock") return orgPanelsHtml() + myInvitesHtml() + nav;
     return myInvitesHtml() + orgPanelsHtml() + (orgTab==="invites"?myInviteesHtml()+orgMembersHtml():"") + nav;
   }
 
@@ -2674,7 +2676,7 @@
         (clockPhotoPreview.error?'<div class="msg err" role="status">'+esc(friendly(clockPhotoPreview.error))+'</div>':'')+
         '<button class="bigBtn teal" id="clockPhotoKeepBtn" type="button">'+esc(t("clockPhotoKeep"))+'</button>'+
         '<button class="bigBtn light" id="clockPhotoRetakeBtn" type="button">'+esc(t("clockPhotoRetake"))+'</button></div>';
-    return '<section class="card" id="clockCard"><h2>'+esc(t("clockTitle"))+' · '+esc(o.name)+'</h2>'+
+    return '<section class="card" id="clockCard" data-no-fold="1"><h2>'+esc(t("clockTitle"))+' · '+esc(o.name)+'</h2>'+
       '<p class="small">'+esc(clockTodayKey())+'</p><div class="clockStatus">'+esc(status)+'</div>'+branchHtml+
       '<button class="bigBtn '+(open?"danger":"teal")+'" id="clockPunchBtn" type="button"'+(clockBusy?" disabled":"")+'>'+esc(t(open?"clockOut":"clockIn"))+'</button>'+previewHtml+'</section>'+saleFormHtml(o);
   }
@@ -3759,7 +3761,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.87 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.88 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
