@@ -491,7 +491,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.97 ERROR]",
+    var lines=["[DEV 1.98 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -1743,8 +1743,12 @@
         return m.membership_id===accessPersonSel;});
     var clockBody="",salesBody="",financialBody="";
     if(canClock()&&personKnown){
+      if(editingManualClockId)memberFoldOpen.memberManualClockFold=true;
       clockBody=clockTableHtml(o)+
-        (person.can_manage?manualClockHtml(o,true):"");
+        (person.can_manage?memberNestedFold("memberManualClockFold",
+          t(editingManualClockId?"manualClockEdit":"manualClock")+
+          (!person.is_self?" · "+reportPersonName(o):""),
+          manualClockHtml(o,true,true)):"");
       salesBody=ownPayReportHtml(o)+
         (person.can_manage?saleFormHtml(o,true):"");
       financialBody=payItemsManageHtml(o);
@@ -2539,7 +2543,7 @@
     }catch(e){}
     return clockTime(v)==="—"?"":clockTime(v);
   }
-  function manualClockHtml(o,reportMode){
+  function manualClockHtml(o,reportMode,noHeading){
     var person=selectedReportPerson(o);
     if(reportMode&&!person.can_manage)return "";
     if(!canManualClock(o)||!manualClockTargets.length)return "";
@@ -2577,7 +2581,7 @@
         branchId,t("saleBranch")):
       '<input type="hidden" id="manualClockBranch" value="">';
     return '<section class="card" id="manualClockCard">'+
-      reportHeading("h2",t(editing?"manualClockEdit":"manualClock"),reportMode&&!person.is_self?reportPersonName(o):"")+
+      (noHeading?"":reportHeading("h2",t(editing?"manualClockEdit":"manualClock"),reportMode&&!person.is_self?reportPersonName(o):""))+
       (reportMode?
         '<input type="hidden" id="manualClockPerson" value="'+esc(targetId)+'">':
         '<label class="f">'+esc(t("manualClockPerson"))+'</label>'+
@@ -3810,7 +3814,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.97 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.98 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
