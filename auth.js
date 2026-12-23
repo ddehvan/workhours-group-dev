@@ -491,7 +491,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 2.01 ERROR]",
+    var lines=["[DEV 2.02 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -1801,9 +1801,14 @@
         roleBody)+
       (memberListBody?memberNestedFold("memberListFold",
         t("memberListTitle"),memberListBody):"")+
-      (roleDefaultsBody?memberNestedFold("memberRoleDefaultsFold",
-        t("accessTab")+" · "+t("accessRole"),roleDefaultsBody):"")+
-      '</details></section>';
+      '</details></section>'+
+      /* Davoud Dec 23: role defaults/custom roles are not about
+         one member; own collapsible in تعاریف, outside اعضای مجموعه. */
+      (roleDefaultsBody?'<section class="card" '+
+        'id="roleDefaultsSettings" data-no-fold="1">'+
+        memberNestedFold("roleDefaultsFold",
+        t("accessTab")+" · "+t("accessRole"),roleDefaultsBody)+
+        '</section>':"");
   }
   function inviteLangOptions(){
     return WGInvite.LANGUAGES.map(function(code){
@@ -3844,7 +3849,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 2.01 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 2.02 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
