@@ -24,3 +24,28 @@ for(const src of [auth,devAuth]){
   ok(!src.includes('isProgramManager()?["manager"]:allRolesOf'),"manager-only edit default gone");
 }
 console.log("demoted-manager edit-role tests passed");
+/* 4.26: one manager only — promoting demotes previous to معاون */
+const sql=fs.readFileSync(path.join(root,"supabase","one-manager.sql"),"utf8");
+ok(sql.includes("enforce_one_manager")&&sql.includes("memberships_one_manager"),"one-manager trigger");
+ok(sql.includes("set role = 'assistant_manager'"),"previous manager demoted to deputy");
+ok(sql.includes("manager_id = new.user_id"),"org manager pointer follows promotion");
+console.log("one-manager tests passed");
+/* 4.27: confirmation before promoting over an existing manager */
+for(const src of [auth,devAuth]){
+  ok(src.includes("confirmPromoteManager"),"promote confirmation text");
+  ok(src.includes('newRole==="manager"&&m.role!=="manager"'),"confirm only on promotion");
+  ok(src.includes("مدیر وجود دارد"),"Persian confirmation wording");
+}
+console.log("promote-confirmation tests passed");
+/* 4.28: deputy = manager level, except manager info/financial;
+   only accountant accesses manager financial */
+const depSql=fs.readFileSync(path.join(root,"supabase","deputy-authority.sql"),"utf8");
+ok(depSql.includes("p_role in ('manager','assistant_manager')"),"deputy manager-level perms");
+ok(depSql.includes("caller.role = 'assistant_manager'"),"deputy financial rule");
+ok(depSql.includes("caller.role = 'accountant'"),"accountant manager financial");
+ok(depSql.includes("Deputy cannot edit manager"),"deputy cannot edit manager");
+for(const src of [auth,devAuth]){
+  ok(src.includes('o.myRole==="assistant_manager"&&m.role==="manager") return false'),"client deputy no manager financial");
+  ok(src.includes('o.myRole==="accountant"&&m.role==="manager") return true'),"client accountant manager financial");
+}
+console.log("deputy-authority tests passed");
