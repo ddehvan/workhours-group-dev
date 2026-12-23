@@ -104,7 +104,7 @@
     uk:{pwMismatch:"Паролі не збігаються.",changePassword:"Змінити пароль",currentPassword:"Поточний пароль",newPassword:"Новий пароль",confirmNewPassword:"Повторіть новий пароль",pwMin:"Щонайменше 8 символів",pwLower:"Мала літера (a-z)",pwUpper:"Велика літера (A-Z)",pwDigit:"Цифра (0-9)",pwSpecial:"Спеціальний символ (наприклад ! @ # $)",pwWeak:"Пароль недостатньо надійний: щонайменше 8 символів із малою та великою літерою, цифрою і спеціальним символом.",pwChanged:"Пароль змінено.",pwCurrentWrong:"Поточний пароль неправильний.",pwSame:"Новий пароль має відрізнятися від поточного."}
   };
 
-  /* ورژن 2.17: after creating the account, go to the login page
+  /* ورژن 2.18: after creating the account, go to the login page
      (Davoud Dec 20 11:53). Success + confirmation messages, 14 languages. */
   var SIGNUP_STR = {
     en:{accountCreated:"Account created. Please sign in.",accountCreatedConfirm:"Account created. Tap the confirmation link in your email, then sign in."},
@@ -159,7 +159,7 @@
     uk:{firstName:"Ім’я",lastName:"Прізвище",phone:"Номер телефону",gender:"Стать",genderFemale:"Жінка",genderMale:"Чоловік",genderSkip:"Не хочу вказувати",selectGender:"Вибрати",profileIncomplete:"Будь ласка, заповніть профіль: ім’я, прізвище, телефон і стать.",profileSetup:"Для полів профілю потрібне одноразове оновлення бази в supabase/profile-fields.sql. Виконайте файл один раз у Supabase SQL Editor і збережіть знову.",profileNotSaved:"Не збережено: профіль не записано на сервері. Спробуйте ще раз.",phoneInvalid:"Введіть правильний номер телефону (можна з кодом країни, наприклад +1 416 555 0123).",fieldsRequired:"Ім’я та прізвище обов’язкові."}
   };
 
-  /* Auth error strings, all 14 app languages (ورژن 2.17). Supabase
+  /* Auth error strings, all 14 app languages (ورژن 2.18). Supabase
      returns English messages/codes; friendly() maps them here. */
   var AUTH_ERR_STR = {
     en:{errEmailNotConfirmed:"Email not confirmed. Please confirm your email first, then sign in.",errInvalidCredentials:"Email or password is incorrect.",errUserExists:"An account with this email already exists. Please sign in.",errWeakPassword:"Password is not strong enough.",errInvalidEmail:"Enter a valid email address.",errRateLimit:"Too many attempts. Please wait a little and try again.",errSignupsDisabled:"New sign-ups are currently disabled.",errNetwork:"Could not reach the server. Check your connection and try again.",errAuthGeneric:"Something went wrong. Please try again."},
@@ -4725,7 +4725,7 @@
       keep.phone = f.phone; keep.gender = f.gender;
     }
   }
-  /* ورژن 2.17: the saved username must be the email, never the phone
+  /* ورژن 2.18: the saved username must be the email, never the phone
      number (Davoud Dec 20 11:56). Registration previously marked the
      locked email as plain email, so Android's password manager
      picked the phone field as the username. The email field is now
@@ -4765,7 +4765,7 @@
           return saveEmailCredential(email, pass, null)
             .then(function () { return WGSupa.ensureProfile(profile, lang()).catch(function () {}); })
             .then(function () { clearInviteParam(); location.reload(); });
-        /* ورژن 2.17: account created -> login page (Davoud Dec 20
+        /* ورژن 2.18: account created -> login page (Davoud Dec 20
            11:53). Save the profile while the auto-session exists,
            then sign out so the login form shows, email prefilled
            and password empty. Confirmation-required signups land
