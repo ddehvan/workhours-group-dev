@@ -491,7 +491,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 2.06 ERROR]",
+    var lines=["[DEV 2.07 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -1708,9 +1708,9 @@
     if(part==="financial")return fin;
     return combo+html+'</div>'+fin;
   }
-  function memberNestedFold(id,title,body){
+  function memberNestedFold(id,title,body,boxed){
     if(!body) body='<p class="small">'+t("noAccessUsers")+'</p>';
-    return '<details class="memberNestedFold" id="'+id+'"'+
+    return '<details class="memberNestedFold'+(boxed?" boxedFold":"")+'" id="'+id+'"'+
       (memberFoldOpen[id]?" open":"")+'><summary><h3>'+
       esc(title)+'</h3></summary>'+body+'</details>';
   }
@@ -1771,7 +1771,7 @@
           "memberManualClockFold",
           t(editingManualClockId?"manualClockEdit":"manualClock")+
           (!person.is_self?" · "+reportPersonName(o):""),
-          manualClockHtml(o,true,true)):"")+
+          manualClockHtml(o,true,true),true):"")+
         clockTableHtml(o);
       /* Davoud Dec 23: گزارش حقوق و فروش is a report; it lives
          in گزارش, inside گزارش اعضای مجموعه, not in تعاریف. */
@@ -3869,7 +3869,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 2.06 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 2.07 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
