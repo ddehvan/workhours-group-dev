@@ -491,7 +491,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.91 ERROR]",
+    var lines=["[DEV 1.92 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -2402,7 +2402,7 @@
         person.is_self?"":reportPersonName(o))+
       '<span class="reportFoldTotal" dir="ltr">'+
       esc(payMoney(o,periodTotal))+'</span></summary>'+
-      '<h3 data-no-fold="1">'+esc(t(editing?"payItemEdit":"payItemAdd"))+'</h3>'+
+
       '<label class="f">'+esc(t("payItemType"))+'</label>'+
       hybridChoiceHtml("payItemType",[
         {value:"deduction",label:t("payDeduction")},
@@ -2557,8 +2557,7 @@
         branchId,t("saleBranch")):
       '<input type="hidden" id="manualClockBranch" value="">';
     return '<section class="card" id="manualClockCard">'+
-      reportHeading("h2",t("manualClock"),reportMode&&!person.is_self?reportPersonName(o):"")+'<h3 data-no-fold="1">'+
-      esc(t(editing?"manualClockEdit":"manualClock"))+'</h3>'+
+      reportHeading("h2",t(editing?"manualClockEdit":"manualClock"),reportMode&&!person.is_self?reportPersonName(o):"")+
       (reportMode?
         '<input type="hidden" id="manualClockPerson" value="'+esc(targetId)+'">':
         '<label class="f">'+esc(t("manualClockPerson"))+'</label>'+
@@ -3786,7 +3785,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.91 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.92 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
