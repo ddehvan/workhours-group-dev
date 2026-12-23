@@ -491,7 +491,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 1.90 ERROR]",
+    var lines=["[DEV 1.91 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -1040,10 +1040,10 @@
       !!myPermsOf(o).view_financial_settings; }
   function canSeeAccessTab(){
     return canViewAccess()||hasFinancialView(); }
-  /* ورژن 3.70: «تعاریف» جای بخش‌ها و دسترسی‌ها است؛ پشتیبان
-     فعلا تب ندارد (Davoud Dec 22). */
+  /* «تعاریف» جای بخش‌ها است؛ «تعاریف کاربران» داخل تنظیمات
+     است (Davoud Dec 23). */
   function canSeeDefinitionsTab(){ var o=activeOrg();
-    return !!(o&&(canManageBranches()||canSeeAccessTab())); }
+    return !!(o&&canManageBranches()); }
   function canEditOwnFinancial(){ var o=activeOrg(); return !!(o&&!spaces.owner&&(o.myRole==="manager"||hasFinancialPermission(o))); }
   function memberFinancialOverride(m){
     if(m&&typeof m.edit_financial_override==="boolean") return m.edit_financial_override;
@@ -3035,7 +3035,7 @@
        now have no week-start or report/photo-language control, so
        their Settings tab is empty and must not be shown. */
     return o.myRole==="manager"||canSelectReportPhotoLanguage()||
-      canManageOrg();
+      canManageOrg()||canSeeAccessTab();
   }
   function tabHasContent(id){
     if(id==="user") return true;
@@ -3065,9 +3065,12 @@
     tabs=tabs||bottomTabs();
     /* ورژن 3.70: تب‌های قبلی بخش‌ها/دسترسی‌ها به «تعاریف»
        می‌روند و پشتیبان فعلا حذف شده است؛ نه صفحه‌ی خالی. */
-    if(orgTab==="branches"||orgTab==="access")
+    if(orgTab==="branches")
       orgTab=tabs.some(function(tab){return tab[0]==="definitions";})?
         "definitions":tabs[0][0];
+    if(orgTab==="access")
+      orgTab=tabs.some(function(tab){return tab[0]==="settings";})?
+        "settings":tabs[0][0];
     if(orgTab==="backup") orgTab=tabs[0][0];
     if(!tabs.some(function(tab){return tab[0]===orgTab;}))
       orgTab=tabs[0][0];
@@ -3668,17 +3671,16 @@
     if(orgTab==="clock"&&o&&canClock()) return clockHtml(o);
     if(orgTab==="report"&&o&&canClock()) return reportHtml(o);
     if(orgTab==="definitions"&&o&&canSeeDefinitionsTab())
-      return (canManageBranches()?branchesPanelHtml(o):"")+
-        accessHtml(o);
+      return branchesPanelHtml(o);
     if(orgTab==="definitions"){orgTab=bottomTabs()[0][0];return orgPanelsHtml();}
     if(orgTab==="settings"){
       if(spaces&&spaces.owner) return ownerSettingsHtml();
       if(!o&&!PERSONAL_SPACE_ENABLED)
         return '<section class="card" id="settingsCard"><h2>'+t("settings")+'</h2><div class="msg err" role="status">'+esc(t("noOrgsUser"))+'</div></section>';
       var personal=personalSettingsHtml();
-      if(!o||!canManageOrg()) return personal;
-      return personal+
-        '<section class="card" id="inviteTemplateSettings">'+inviteMessageHtml(o)+'</section>';
+      if(!o) return personal;
+      return personal+accessHtml(o)+
+        (canManageOrg()?'<section class="card" id="inviteTemplateSettings">'+inviteMessageHtml(o)+'</section>':"");
     }
     if(!o) return "";
     if(isOrgBlocked(o) && !(spaces&&spaces.owner))
@@ -3784,7 +3786,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 1.90 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 1.91 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
