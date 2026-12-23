@@ -491,7 +491,7 @@
     var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
     function part(v){ return v==null?"":(typeof v==="object"?JSON.stringify(v):String(v)); }
     var stack=part(e&&e.stack).split("\n").slice(0,4).join(" | ");
-    var lines=["[DEV 2.05 ERROR]",
+    var lines=["[DEV 2.06 ERROR]",
       "step: "+step,
       "location: auth.js / "+step,
       "http_status: "+part(e&&e.status),
@@ -2107,7 +2107,7 @@
       '<div class="clockPunchPhoto clockPunchPhotoEmpty" aria-label="'+esc(photoLabel)+'"><span>'+esc(photoLabel)+'</span><b>—</b></div>';
     return '<section class="clockPunch"><div class="clockPunchHead"><span>'+esc(label)+'</span><b dir="ltr">'+esc(time)+'</b></div>'+photo+'</section>';
   }
-  function clockTableHtml(o){
+  function clockTableHtml(o,viewOnly){
     var range=clockRange(o), total=0;
     var branchName={}; (branchRows||[]).forEach(function(b){branchName[b.id]=b.name;});
     var person=selectedReportPerson(o);
@@ -2116,7 +2116,7 @@
     var clockShown=Math.min(reportClockShown,clockRowsAll.length);
     var body=clockRowsAll.slice(0,clockShown).map(function(r){
       var h=clockDuration(r);
-      var actions=(person.is_self?canManualClock(o):person.can_manage)?
+      var actions=!viewOnly&&(person.is_self?canManualClock(o):person.can_manage)?
         '<div class="saleActions"><button class="smallBtn" type="button" data-edit-manual-clock="'+esc(r.id)+'"'+(manualClockBusy?" disabled":"")+'>'+esc(t("editBranch"))+'</button>'+
         (person.can_delete?'<button class="smallBtn danger" type="button" data-delete-manual-clock="'+esc(r.id)+'"'+(manualClockBusy?" disabled":"")+'>'+esc(t("deleteBranch"))+'</button>':"")+'</div>':"";
       var recorder=recordedByName(r);
@@ -2419,7 +2419,7 @@
       lastActionSection="ownPayReportCard";render();});
   }
 
-  function payItemsManageHtml(o){
+  function payItemsManageHtml(o,viewOnly){
     if(!canManagePayItems(o))return "";
     var person=selectedReportPerson(o);
     var target=(payItemTargets||[]).find(function(m){
@@ -2447,15 +2447,19 @@
         '</span> · '+esc(t(r.recurring?
           "payItemRecurring":"payItemOneTime"))+
         (payItemScheduleText(o,r)?'<br>'+esc(payItemScheduleText(o,r)):"")+
-        '</div><div class="saleActions">'+
+        '</div>'+(viewOnly?"":'<div class="saleActions">'+
         '<button class="smallBtn" type="button" data-edit-pay-item="'+
         esc(r.id)+'"'+(payItemBusy?" disabled":"")+'>'+
         esc(t("editBranch"))+'</button>'+
         '<button class="smallBtn danger" type="button" '+
         'data-delete-pay-item="'+esc(r.id)+'"'+
         (payItemBusy?" disabled":"")+'>'+esc(t("deleteBranch"))+
-        '</button></div></div>';
+        '</button></div>')+'</div>';
     }).join("");
+    if(viewOnly)return '<section class="card" id="payItemsCard">'+
+      (rows||'<p class="small">'+esc(t("payItemNone"))+'</p>')+
+      reportMoreHtml("payItems",shown,selectedRows.length)+
+      '</section>';
     return '<section class="card" id="payItemsCard">'+
       '<details class="reportFold" id="reportPayItemsDetails"'+
       (reportPayItemsOpen||editing?" open":"")+'>'+
@@ -2782,24 +2786,24 @@
        pay report then stands alone in the report tab. */
     if(!(canSeeAccessTab()||canSeeOrgMembers()))return "";
     var body=orgMembersHtml(true)+myInviteesHtml();
-    return '<section class="card" id="membersReport" data-no-fold="1">'+
-      memberNestedFold("membersReportFold",t("membersReportTitle"),
-        (body?memberNestedFold("memberListFold",t("memberListTitle"),body):"")+
-        ownPayReportHtml(o))+
-      '</section>';
+    return body?memberNestedFold("memberListFold",
+      t("memberListTitle"),body):"";
   }
   function reportHtml(o){
-    /* Davoud Dec 23: همه گزارش‌ها در تب گزارش هستند؛ گزارش
-       حقوق و فروش یک بار، داخل گزارش اعضای مجموعه همراه
-       فهرست اعضا. اعضای مجموعه در تعاریف سر جایش می‌ماند. */
-    var person=selectedReportPerson(o);
-    var actions=person.can_manage&&
-      (!person.is_self||canReportOthers(o)||canManualClock(o))?
-      saleFormHtml(o,true)+manualClockHtml(o,true):"";
-    var membersReport=membersReportHtml(o);
-    return reportPersonHtml(o)+clockTableHtml(o)+
-      (membersReport||ownPayReportHtml(o))+
-      payItemsManageHtml(o)+actions;
+    /* Davoud Dec 23: گزارش‌ها همان ساختار تعاریف را دارند،
+       ولی اینجا گزارش و مشاهده است و آنجا ورود اطلاعات و
+       ثبت. کومبوی شخص بالا، بعد کشویی‌های ورود و خروج،
+       فروش‌ها و تنظیمات مالی فقط برای مشاهده؛ فرم‌های ثبت
+       دستی، افزودن فروش و کسورات فقط در تعاریف هستند. */
+    var payItems=payItemsManageHtml(o,true);
+    return reportPersonHtml(o)+
+      memberNestedFold("reportClockFold",t("clockTitle"),
+        clockTableHtml(o,true))+
+      memberNestedFold("reportSalesFold",t("reportSalesOf"),
+        ownPayReportHtml(o))+
+      (payItems?memberNestedFold("reportFinancialFold",
+        t("financialSettingsTitle"),payItems):"")+
+      membersReportHtml(o);
   }
 
   /* Dual-camera trial: rear is the main photo and the front selfie is
@@ -3865,7 +3869,7 @@
   }
   function diagnosticText(text,step){
     var v=String(text||"");
-    if(v.indexOf("[DEV 2.05 ERROR]")===0)return v;
+    if(v.indexOf("[DEV 2.06 ERROR]")===0)return v;
     return diagnosticError(new Error(v),step||"ui error");
   }
   function msgFallbackSection(){
