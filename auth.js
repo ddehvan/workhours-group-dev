@@ -722,8 +722,15 @@
         '</button>'; }).join("");
     return '<section class="card" id="appearanceCard">'+
       memberNestedFold("appearanceFold",themeStr("title"),
-        '<p class="small">'+esc(t("developerNote"))+'</p>'+
+        '<p class="small">'+esc(themeStr("note"))+'</p>'+
         '<div class="themeGrid">'+sw+'</div>')+'</section>';
+  }
+  /* Davoud Dec 23: دکمه دولوپر در تنظیمات همه کاربران است؛
+     در خود DEV همین کارت به نسخه عادی برمی‌گردد. */
+  function developerCardHtml(){
+    return '<section class="card" id="developerCard"><h2>'+esc(t("developerTitle"))+'</h2>'+
+      '<p class="small">'+esc(t("developerNote"))+'</p>'+
+      '<a class="bigBtn light" href="https://ddehvan.github.io/workhours-group/">Payroll</a></section>';
   }
   function savePref(name, value){ var k=prefKey(name); if(!k) return;
     try { localStorage.setItem(k, value); } catch(e) {} }
@@ -4083,9 +4090,10 @@
       return (canManageBranches()?branchesPanelHtml(o):"")+accessHtml(o);
     if(orgTab==="definitions"){orgTab=bottomTabs()[0][0];return orgPanelsHtml();}
     if(orgTab==="settings"){
-      /* Davoud Dec 23: تنظیمات فقط تم ظاهری است؛ برگشت به
-         تنظیمات اولیه موقتا برداشته شد، چون این موارد داده‌اند. */
-      return appearanceHtml();
+      /* Davoud Dec 23: تنظیمات تم ظاهری و دکمه دولوپر است؛
+         برگشت به تنظیمات اولیه موقتا برداشته شد. دکمه دولوپر
+         برای همه کاربران و مدیر برنامه دیده می‌شود. */
+      return appearanceHtml()+developerCardHtml();
     }
     if(!o) return "";
     if(isOrgBlocked(o) && !(spaces&&spaces.owner))
