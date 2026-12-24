@@ -3,9 +3,118 @@
    (Supabase). */
 var WG_LANG_ORDER = ["en","fr","tr","fa","az","es","ru","ar","pa","hi","zh","it","tl","uk"];
 var WG_HEADER = {
-  en:{title:"Work Hours Group DEV",version:"DEV 2.54"},
-  fa:{title:"ساعت کاری گروهی DEV",version:"DEV 2.54"},
-  tr:{title:"Grup Çalışma Saatleri DEV",version:"DEV 2.54"}
+  "en": {
+    "title": "Work Hours Group DEV",
+    "version": "DEV 2.55",
+    "search": "Search",
+    "close": "Close",
+    "clear": "Clear",
+    "install": "Install Payroll"
+  },
+  "fr": {
+    "title": "Heures de travail de groupe DEV",
+    "version": "DEV 2.55",
+    "search": "Rechercher",
+    "close": "Fermer",
+    "clear": "Effacer",
+    "install": "Installer Payroll"
+  },
+  "tr": {
+    "title": "Grup Çalışma Saatleri DEV",
+    "version": "DEV 2.55",
+    "search": "Ara",
+    "close": "Kapat",
+    "clear": "Temizle",
+    "install": "Payroll’u yükle"
+  },
+  "fa": {
+    "title": "ساعت کاری گروهی DEV",
+    "version": "DEV 2.55",
+    "search": "جستجو",
+    "close": "بستن",
+    "clear": "پاک کردن",
+    "install": "نصب Payroll"
+  },
+  "az": {
+    "title": "Qrup iş saatları DEV",
+    "version": "DEV 2.55",
+    "search": "Axtar",
+    "close": "Bağla",
+    "clear": "Təmizlə",
+    "install": "Payroll-u quraşdır"
+  },
+  "es": {
+    "title": "Horas de trabajo en grupo DEV",
+    "version": "DEV 2.55",
+    "search": "Buscar",
+    "close": "Cerrar",
+    "clear": "Borrar",
+    "install": "Instalar Payroll"
+  },
+  "ru": {
+    "title": "Групповые рабочие часы DEV",
+    "version": "DEV 2.55",
+    "search": "Поиск",
+    "close": "Закрыть",
+    "clear": "Очистить",
+    "install": "Установить Payroll"
+  },
+  "ar": {
+    "title": "ساعات العمل الجماعية DEV",
+    "version": "DEV 2.55",
+    "search": "بحث",
+    "close": "إغلاق",
+    "clear": "مسح",
+    "install": "تثبيت Payroll"
+  },
+  "pa": {
+    "title": "ਸਮੂਹ ਕੰਮ ਦੇ ਘੰਟੇ DEV",
+    "version": "DEV 2.55",
+    "search": "ਖੋਜੋ",
+    "close": "ਬੰਦ ਕਰੋ",
+    "clear": "ਸਾਫ਼ ਕਰੋ",
+    "install": "Payroll ਸਥਾਪਤ ਕਰੋ"
+  },
+  "hi": {
+    "title": "समूह कार्य घंटे DEV",
+    "version": "DEV 2.55",
+    "search": "खोजें",
+    "close": "बंद करें",
+    "clear": "साफ़ करें",
+    "install": "Payroll इंस्टॉल करें"
+  },
+  "zh": {
+    "title": "团队工作时间 DEV",
+    "version": "DEV 2.55",
+    "search": "搜索",
+    "close": "关闭",
+    "clear": "清除",
+    "install": "安装 Payroll"
+  },
+  "it": {
+    "title": "Ore di lavoro di gruppo DEV",
+    "version": "DEV 2.55",
+    "search": "Cerca",
+    "close": "Chiudi",
+    "clear": "Cancella",
+    "install": "Installa Payroll"
+  },
+  "tl": {
+    "title": "Oras ng trabaho ng grupo DEV",
+    "version": "DEV 2.55",
+    "search": "Maghanap",
+    "close": "Isara",
+    "clear": "I-clear",
+    "install": "I-install ang Payroll"
+  },
+  "uk": {
+    "title": "Групові робочі години DEV",
+    "version": "DEV 2.55",
+    "search": "Пошук",
+    "close": "Закрити",
+    "clear": "Очистити",
+    "install": "Встановити Payroll"
+  }
 };
 /* ورژن 2.49: language is per signed-in user on a shared device
    (same leak as the pinned organizations). Signed out, the device
@@ -30,6 +139,9 @@ function wgRenderHeader(){
   document.documentElement.dir = (wgLang==="fa"||wgLang==="ar") ? "rtl" : "ltr";
   document.getElementById("appTitle").textContent = h.title;
   document.getElementById("versionLabel").textContent = h.version;
+  document.getElementById("installBtn").textContent = h.install;
+  document.getElementById("langSheetClose").setAttribute("aria-label",h.close);
+  document.getElementById("langSearchClear").setAttribute("aria-label",h.clear);
   document.getElementById("langLabel").textContent =
     (typeof WGLangNames!=="undefined" && WGLangNames[wgLang] && WGLangNames[wgLang][wgLang]) || wgLang.toUpperCase();
 }
@@ -45,8 +157,7 @@ function wgRenderLangSheet(){
   var q=document.getElementById("langSearch").value.trim().toLowerCase();
   var shown=0;
   document.getElementById("langSheetTitle").textContent="🌐 "+wgLangName(wgLang);
-  var ph={fa:"جستجو",tr:"Ara",fr:"Rechercher",az:"Axtar",es:"Buscar",ru:"Поиск",ar:"بحث",it:"Cerca",uk:"Пошук"};
-  document.getElementById("langSearch").placeholder=ph[wgLang]||"Search";
+  document.getElementById("langSearch").placeholder=(WG_HEADER[wgLang]||WG_HEADER.en).search;
   document.getElementById("langSearchClear").hidden=!q;
   document.getElementById("langItems").innerHTML = WG_LANG_ORDER.map(function(code){
     var name=wgLangName(code), meta=code.toUpperCase();
