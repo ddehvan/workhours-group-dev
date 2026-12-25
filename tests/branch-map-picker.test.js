@@ -169,6 +169,6 @@ ok(mapSearchUrl('Yonge',center,'en').includes('accept-language=en'),'search URL 
 const parts=mapSuggestionParts({name:'Berre Furniture',display_name:'Berre Furniture, Richmond Hill, Ontario, L4C 3P5, Canada',address:{city:'Richmond Hill',state:'Ontario',postcode:'L4C 3P5',country:'Canada'}});
 ok(parts.primary==='Berre Furniture'&&parts.secondary.includes('L4C 3P5'),'suggestion primary secondary parts');
 const dev=root.endsWith('-dev');
-ok(idx.includes(dev?'DEV 3.29':'Version 5.18'),'version bumped');
-ok(sw.includes(dev?'workhours-group-dev-v223':'workhours-group-v352'),'cache bumped');
+ok(idx.includes(dev?'DEV 3.30':'Version 5.18'),'version bumped');
+ok(sw.includes(dev?'workhours-group-dev-v224':'workhours-group-v352'),'cache bumped');
 console.log('branch-map-picker',n,'checks passed');
