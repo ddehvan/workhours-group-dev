@@ -237,20 +237,20 @@
      (Davoud: «مدیر بالایی امکان مشاهده هم افراد زیری به همراه اینکه
      عضو را چه کسی دعوت کرده را ببیند»). */
   var ORG_MEMBERS_STR = {
-    en:{orgMembersTitle:"Organization members",membersReportTitle:"Organization members report",memberListTitle:"Member list",invitedByLabel:"Invited by",noOrgMembers:"No members below you yet."},
-    fa:{orgMembersTitle:"اعضای مجموعه",membersReportTitle:"گزارش اعضای مجموعه",memberListTitle:"فهرست اعضا",invitedByLabel:"دعوت‌کننده",noOrgMembers:"هنوز عضوی زیر شما نیست."},
-    tr:{orgMembersTitle:"Kuruluş üyeleri",membersReportTitle:"Kuruluş üyeleri raporu",memberListTitle:"Üye listesi",invitedByLabel:"Davet eden",noOrgMembers:"Henüz altınızda üye yok."},
-    fr:{orgMembersTitle:"Membres de l’organisation",membersReportTitle:"Rapport des membres de l’organisation",invitedByLabel:"Invité par",noOrgMembers:"Aucun membre sous vous pour le moment."},
-    az:{orgMembersTitle:"Təşkilat üzvləri",membersReportTitle:"Təşkilat üzvləri hesabatı",invitedByLabel:"Dəvət edən",noOrgMembers:"Hələ altınızda üzv yoxdur."},
-    es:{orgMembersTitle:"Miembros de la organización",membersReportTitle:"Informe de miembros de la organización",invitedByLabel:"Invitado por",noOrgMembers:"Aún no hay miembros debajo de usted."},
-    ru:{orgMembersTitle:"Участники организации",membersReportTitle:"Отчёт по участникам организации",invitedByLabel:"Пригласил",noOrgMembers:"Под вами пока нет участников."},
-    ar:{orgMembersTitle:"أعضاء المنظمة",membersReportTitle:"تقرير أعضاء المنظمة",invitedByLabel:"دعاه",noOrgMembers:"لا يوجد أعضاء تحتك بعد."},
-    pa:{orgMembersTitle:"ਸੰਸਥਾ ਦੇ ਮੈਂਬਰ",membersReportTitle:"ਸੰਸਥਾ ਮੈਂਬਰ ਰਿਪੋਰਟ",invitedByLabel:"ਸੱਦਾ ਦੇਣ ਵਾਲਾ",noOrgMembers:"ਹਾਲੇ ਤੁਹਾਡੇ ਹੇਠ ਕੋਈ ਮੈਂਬਰ ਨਹੀਂ।"},
-    hi:{orgMembersTitle:"संगठन के सदस्य",membersReportTitle:"संगठन सदस्य रिपोर्ट",invitedByLabel:"आमंत्रित करने वाला",noOrgMembers:"अभी आपके नीचे कोई सदस्य नहीं है।"},
-    zh:{orgMembersTitle:"组织成员",membersReportTitle:"组织成员报告",invitedByLabel:"邀请人",noOrgMembers:"您下面还没有成员。"},
-    it:{orgMembersTitle:"Membri dell’organizzazione",membersReportTitle:"Rapporto membri dell’organizzazione",invitedByLabel:"Invitato da",noOrgMembers:"Nessun membro sotto di te per ora."},
-    tl:{orgMembersTitle:"Mga miyembro ng organisasyon",membersReportTitle:"Ulat ng mga miyembro ng organisasyon",invitedByLabel:"Nag-imbita",noOrgMembers:"Wala pang miyembro sa ilalim mo."},
-    uk:{orgMembersTitle:"Учасники організації",membersReportTitle:"Звіт по учасниках організації",invitedByLabel:"Запросив",noOrgMembers:"Під вами ще немає учасників."}
+    en:{orgMembersTitle:"Organization members",membersReportTitle:"Organization members report",memberListTitle:"Member list",invitedByLabel:"Invited by",noOrgMembers:"No members.",noInvitedMembers:"You have not invited anyone."},
+    fa:{orgMembersTitle:"اعضای مجموعه",membersReportTitle:"گزارش اعضای مجموعه",memberListTitle:"فهرست اعضا",invitedByLabel:"دعوت‌کننده",noOrgMembers:"عضوی وجود ندارد.",noInvitedMembers:"کسی را دعوت نکرده اید."},
+    tr:{orgMembersTitle:"Kuruluş üyeleri",membersReportTitle:"Kuruluş üyeleri raporu",memberListTitle:"Üye listesi",invitedByLabel:"Davet eden",noOrgMembers:"Üye yok.",noInvitedMembers:"Kimseyi davet etmediniz."},
+    fr:{orgMembersTitle:"Membres de l’organisation",membersReportTitle:"Rapport des membres de l’organisation",invitedByLabel:"Invité par",noOrgMembers:"Aucun membre.",noInvitedMembers:"Vous n’avez invité personne."},
+    az:{orgMembersTitle:"Təşkilat üzvləri",membersReportTitle:"Təşkilat üzvləri hesabatı",invitedByLabel:"Dəvət edən",noOrgMembers:"Üzv yoxdur.",noInvitedMembers:"Heç kimi dəvət etməmisiniz."},
+    es:{orgMembersTitle:"Miembros de la organización",membersReportTitle:"Informe de miembros de la organización",invitedByLabel:"Invitado por",noOrgMembers:"No hay miembros.",noInvitedMembers:"No ha invitado a nadie."},
+    ru:{orgMembersTitle:"Участники организации",membersReportTitle:"Отчёт по участникам организации",invitedByLabel:"Пригласил",noOrgMembers:"Участников нет.",noInvitedMembers:"Вы никого не приглашали."},
+    ar:{orgMembersTitle:"أعضاء المنظمة",membersReportTitle:"تقرير أعضاء المنظمة",invitedByLabel:"دعاه",noOrgMembers:"لا يوجد أعضاء.",noInvitedMembers:"لم تدع أحدا."},
+    pa:{orgMembersTitle:"ਸੰਸਥਾ ਦੇ ਮੈਂਬਰ",membersReportTitle:"ਸੰਸਥਾ ਮੈਂਬਰ ਰਿਪੋਰਟ",invitedByLabel:"ਸੱਦਾ ਦੇਣ ਵਾਲਾ",noOrgMembers:"ਕੋਈ ਮੈਂਬਰ ਨਹੀਂ।",noInvitedMembers:"ਤੁਸੀਂ ਕਿਸੇ ਨੂੰ ਸੱਦਾ ਨਹੀਂ ਦਿੱਤਾ।"},
+    hi:{orgMembersTitle:"संगठन के सदस्य",membersReportTitle:"संगठन सदस्य रिपोर्ट",invitedByLabel:"आमंत्रित करने वाला",noOrgMembers:"कोई सदस्य नहीं है।",noInvitedMembers:"आपने किसी को आमंत्रित नहीं किया है।"},
+    zh:{orgMembersTitle:"组织成员",membersReportTitle:"组织成员报告",invitedByLabel:"邀请人",noOrgMembers:"没有成员。",noInvitedMembers:"您还没有邀请任何人。"},
+    it:{orgMembersTitle:"Membri dell’organizzazione",membersReportTitle:"Rapporto membri dell’organizzazione",invitedByLabel:"Invitato da",noOrgMembers:"Nessun membro.",noInvitedMembers:"Non hai invitato nessuno."},
+    tl:{orgMembersTitle:"Mga miyembro ng organisasyon",membersReportTitle:"Ulat ng mga miyembro ng organisasyon",invitedByLabel:"Nag-imbita",noOrgMembers:"Walang miyembro.",noInvitedMembers:"Wala kang inimbitahan."},
+    uk:{orgMembersTitle:"Учасники організації",membersReportTitle:"Звіт по учасниках організації",invitedByLabel:"Запросив",noOrgMembers:"Учасників немає.",noInvitedMembers:"Ви нікого не запрошували."}
   };
 
   /* ورژن 2.61: دعوت مدیر هنگام ساخت مجموعه در تب دعوت‌ها دیده شود
@@ -1222,7 +1222,32 @@
      و بلاک دارد. مدیر برنامه فقط مدیر و معاونانی را می‌بیند
      که خودش دعوت کرده است، نه بقیه اعضا را. */
   function canSeeInviteMembers(){ var o=activeOrg();
-    return !!(o&&(isProgramManager()||canEditUsers())); }
+    return !!(o&&!isOrgBlocked(o)&&(isProgramManager()||canEditUsers()||
+      o.myRole==="accountant"||o.myRole==="sales_manager")); }
+  /* Davoud Dec 25: a member who is not a subordinate is still
+     visible, view-only. Remove-from-organization, edit-invitation
+     and block are only for the organization manager, assistant
+     manager and sales manager, and only on subordinates, never
+     on superiors or self. The program manager keeps only the
+     managers/deputies he invited. */
+  function canActOnInviteMember(m,allRows){
+    var o=activeOrg(),u=WGSupa.user()||{};
+    if(!o||!m||m.user_id===u.id) return false;
+    if(isProgramManager()) return (m.role==="manager"||m.role==="assistant_manager")&&
+      (m.invited_by===u.id||String(m.inviter_email||"").toLowerCase()===
+        String(u.email||"").toLowerCase());
+    if(["manager","assistant_manager","sales_manager"].indexOf(o.myRole)<0)
+      return false;
+    if(roleRankOf(o,m.role)<=roleRankOf(o,o.myRole)) return false;
+    if(o.myRole==="manager") return true;
+    var byUser={};(allRows||[]).forEach(function(x){if(x.user_id)byUser[x.user_id]=x;});
+    var cur=m,seen={};
+    while(cur&&cur.invited_by&&!seen[cur.invited_by]){
+      if(cur.invited_by===u.id) return true;
+      seen[cur.invited_by]=1;cur=byUser[cur.invited_by];
+    }
+    return false;
+  }
   function canSelectReportPhotoLanguage(){ var o=activeOrg();
     if(!(spaces&&o)||spaces.owner||isOrgBlocked(o)) return false;
     if(o.myRole==="manager") return true;
@@ -2063,12 +2088,11 @@
   function removeSelectedMemberHtml(o){
     /* Davoud Dec 24: «حذف از مجموعه» at the bottom of
        تنظیمات کاربر و نقش, for the selected member only. */
-    if(!o||!spaces||spaces.owner||!canEditUsers()) return "";
+    if(!o||!spaces||spaces.owner) return "";
     var row=(orgMemberRows||[]).find(function(m){return m.membership_id===accessPersonSel;});
     var m=row?orgMemberAsMember(row):(memberRows||[]).find(function(x){return x.membership_id===accessPersonSel;});
-    var me=(WGSupa.user()||{}).id;
-    if(!m||!m.membership_id||m.user_id===me) return "";
-    if(o.myRole==="assistant_manager"&&m.role==="manager") return "";
+    if(!m||!m.membership_id) return "";
+    if(!canActOnInviteMember(m,(orgMemberRows||[]).map(orgMemberAsMember))) return "";
     return '<button class="bigBtn danger" type="button" data-remove-member="'+esc(m.id)+'">'+t("removeFromOrg")+'</button>';
   }
   function accessHtml(o){
@@ -4088,7 +4112,7 @@
     if(!o||!canSeeInviteMembers()) return "";
     var sourceRows=(inviteMemberRows&&inviteMemberRows.length)?inviteMemberRows:(inviteMemberLoadFailed?(orgMemberRows||[]):[]);
     var rows=sourceRows.map(orgMemberAsMember).filter(function(m){
-      return !!m.membership_id&&m.membership_org_id===o.id&&isMyInviteeMember(m)&&
+      return !!m.membership_id&&m.membership_org_id===o.id&&
         (!isProgramManager()||((m.role==="manager"||m.role==="assistant_manager")&&
           (m.invited_by===(WGSupa.user()||{}).id||
            String(m.inviter_email||"").toLowerCase()===
@@ -4100,21 +4124,20 @@
       branchNames:branchNamesOf(memberBranchIds(m)),
       inviter:[m.inviter_name,m.inviter_email].filter(Boolean).join(" · ")};});
     var page=memberListPage("inviteMembers",norm);
-    var canEdit=canSeeInviteMembers();
     var list=page.rows.length?page.rows.map(function(x){var m=x.src;
       var name=memberName(m),email=memberEmail(m),blocked=memberBlocked(m);
-      var protectedManager=m.role==="manager"&&!isProgramManager();
+      var canEdit=canActOnInviteMember(m,rows);
       var branches=isProgramManager()?"":(branchNamesOf(memberBranchIds(m))||t("allBranches"));
       return '<div class="branchRow"><div><strong>'+esc(name||email)+'</strong> <span class="chip">'+t(blocked?"memberBlocked":"memberActive")+'</span>'+
         '<div class="small">'+esc(email)+(email?' · ':'')+esc(roleLabelFor(o,m.role))+'</div>'+
         '<div class="small">'+esc(o.name)+(branches?' · '+esc(branches):"")+
         (x.inviter?' · '+esc(t("invitedByLabel"))+': '+esc(x.inviter):"")+'</div></div>'+
-        '<span>'+(canEdit&&!protectedManager?'<button class="smallBtn danger" type="button" data-remove-member="'+esc(m.id)+'">'+t("removeMember")+'</button> '+
+        '<span>'+(canEdit?'<button class="smallBtn danger" type="button" data-remove-member="'+esc(m.id)+'">'+t("removeMember")+'</button> '+
         '<button class="smallBtn" type="button" data-edit-member="'+esc(m.id)+'">'+t("editInvitation")+'</button> '+
         '<button class="smallBtn" type="button" data-block-member="'+esc(m.id)+'">'+t(blocked?"unblockMember":"blockMember")+'</button>':"")+
         '</span></div>'+
-        (editingMemberId===m.id&&canEdit&&!protectedManager?memberEditFormHtml(m,false,true):"");
-    }).join(""):'<p class="small">'+t("noOrgMembers")+'</p>';
+        (editingMemberId===m.id&&canEdit?memberEditFormHtml(m,false,true):"");
+    }).join(""):'<p class="small">'+t(isProgramManager()?"noInvitedMembers":"noOrgMembers")+'</p>';
     return '<section class="card" id="inviteMembersCard"><h2>'+t("orgMembersTitle")+'</h2>'+
       (rows.length?page.controls:"")+list+(rows.length?page.footer:"")+'</section>';
   }
