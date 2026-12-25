@@ -4633,6 +4633,7 @@
       '<div class="branchMapRadiusCircle" aria-hidden="true"'+
       (state.radiusM>0?'':' hidden')+'></div>'+
       '<div class="branchMapPin" aria-hidden="true"><span></span></div>'+
+      '<div class="branchMapExactPoint" aria-hidden="true"></div>'+
       '<div class="branchMapZoom"><button type="button" data-map-zoom="1" aria-label="+">+</button>'+
       '<button type="button" data-map-zoom="-1" aria-label="−">−</button></div></div>'+
       '<p class="branchMapHint">'+esc(t("mapHint"))+'</p>'+
@@ -4647,6 +4648,7 @@
     branchMapPicker=state;
     var canvas=wrap.querySelector(".branchMapCanvas");
     var pin=wrap.querySelector(".branchMapPin");
+    var exactPoint=wrap.querySelector(".branchMapExactPoint");
     var coords=wrap.querySelector(".branchMapCoords");
     var radiusCircle=wrap.querySelector(".branchMapRadiusCircle");
     var radiusLabel=wrap.querySelector(".branchMapRadius");
@@ -4678,6 +4680,8 @@
     function positionPin(){
       pin.style.left="50%";
       pin.style.top="50%";
+      exactPoint.style.left="50%";
+      exactPoint.style.top="50%";
       if(state.radiusM>0){
         var diameter=Math.min(6000,mapRadiusDiameterPx(
           state.radiusM,state.selected.lat,state.zoom));
