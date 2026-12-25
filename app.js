@@ -1,12 +1,12 @@
 "use strict";
 /* Header title/version + app language selector. Data lives in auth.js
    (Supabase). */
-var WG_APP_VERSION = "3.31";
+var WG_APP_VERSION = "3.32";
 var WG_LANG_ORDER = ["en","fr","tr","fa","az","es","ru","ar","pa","hi","zh","it","tl","uk"];
 var WG_HEADER = {
   "en": {
     "title": "Work Hours Group DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "Search",
     "close": "Close",
     "clear": "Clear",
@@ -14,7 +14,7 @@ var WG_HEADER = {
   },
   "fr": {
     "title": "Heures de travail de groupe DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "Rechercher",
     "close": "Fermer",
     "clear": "Effacer",
@@ -22,7 +22,7 @@ var WG_HEADER = {
   },
   "tr": {
     "title": "Grup Çalışma Saatleri DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "Ara",
     "close": "Kapat",
     "clear": "Temizle",
@@ -30,7 +30,7 @@ var WG_HEADER = {
   },
   "fa": {
     "title": "ساعت کاری گروهی DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "جستجو",
     "close": "بستن",
     "clear": "پاک کردن",
@@ -38,7 +38,7 @@ var WG_HEADER = {
   },
   "az": {
     "title": "Qrup iş saatları DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "Axtar",
     "close": "Bağla",
     "clear": "Təmizlə",
@@ -46,7 +46,7 @@ var WG_HEADER = {
   },
   "es": {
     "title": "Horas de trabajo en grupo DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "Buscar",
     "close": "Cerrar",
     "clear": "Borrar",
@@ -54,7 +54,7 @@ var WG_HEADER = {
   },
   "ru": {
     "title": "Групповые рабочие часы DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "Поиск",
     "close": "Закрыть",
     "clear": "Очистить",
@@ -62,7 +62,7 @@ var WG_HEADER = {
   },
   "ar": {
     "title": "ساعات العمل الجماعية DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "بحث",
     "close": "إغلاق",
     "clear": "مسح",
@@ -70,7 +70,7 @@ var WG_HEADER = {
   },
   "pa": {
     "title": "ਸਮੂਹ ਕੰਮ ਦੇ ਘੰਟੇ DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "ਖੋਜੋ",
     "close": "ਬੰਦ ਕਰੋ",
     "clear": "ਸਾਫ਼ ਕਰੋ",
@@ -78,7 +78,7 @@ var WG_HEADER = {
   },
   "hi": {
     "title": "समूह कार्य घंटे DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "खोजें",
     "close": "बंद करें",
     "clear": "साफ़ करें",
@@ -86,7 +86,7 @@ var WG_HEADER = {
   },
   "zh": {
     "title": "团队工作时间 DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "搜索",
     "close": "关闭",
     "clear": "清除",
@@ -94,7 +94,7 @@ var WG_HEADER = {
   },
   "it": {
     "title": "Ore di lavoro di gruppo DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "Cerca",
     "close": "Chiudi",
     "clear": "Cancella",
@@ -102,7 +102,7 @@ var WG_HEADER = {
   },
   "tl": {
     "title": "Oras ng trabaho ng grupo DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "Maghanap",
     "close": "Isara",
     "clear": "I-clear",
@@ -110,7 +110,7 @@ var WG_HEADER = {
   },
   "uk": {
     "title": "Групові робочі години DEV",
-    "version": "DEV 3.31",
+    "version": "DEV 3.32",
     "search": "Пошук",
     "close": "Закрити",
     "clear": "Очистити",
