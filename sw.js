@@ -1,7 +1,7 @@
 "use strict";
-var CACHE = "workhours-group-dev-v204";
+var CACHE = "workhours-group-dev-v205";
 var SHELL = ["./", "index.html", "styles.css", "langnames.js", "app.js", "supabase-config.js", "supabase-client.js",
-  "auth.js", "restore-backup.js", "password-policy.js", "profile-fields.js", "invite-template.js", "org-search.js", "member-search.js", "personal-settings.js", "manifest.webmanifest", "icon.svg"];
+  "auth.js", "restore-backup.js", "password-policy.js", "profile-fields.js", "invite-template.js", "org-search.js", "member-search.js", "personal-settings.js", "manifest.webmanifest", "wallet-loading-mint.json", "wallet-loading-sky.json", "wallet-loading-sunny.json", "wallet-loading-lavender.json", "wallet-loading-rose.json", "icon.svg"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })
     .then(function () { return self.skipWaiting(); }));
