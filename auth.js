@@ -1085,16 +1085,30 @@
     el.hidden=!u;
     el.innerHTML=u?headerSpacesHtml():"";
   }
+  function serverRetryHtml() {
+    return '<div class="serverRetryInline" role="status"><span>' +
+      esc(status || t("errNetwork")) + "</span>" +
+      '<button class="smallBtn" id="retryLoadBtn" type="button">' +
+      esc(t("geofenceLocationRetry")) + "</button></div>";
+  }
   function spacesHtml() {
-    if (!spaces) return serverCheckFailed ?
-      '<div class="serverRetryInline" role="status"><span>' +
-        esc(status || t("errAuthGeneric")) + "</span>" +
-        '<button class="smallBtn" id="retryLoadBtn" type="button">' +
-        esc(t("geofenceLocationRetry")) + "</button></div>" : "";
+    if (!spaces) {
+      if (!serverCheckFailed) return "";
+      var u = WGSupa.user();
+      /* Initial signed-in load failure must never leave a blank page:
+         keep a real signed-in shell (account + inline retry + sign
+         out) under the header while background retry continues. */
+      return '<section class="card" id="serverRetryShell" data-no-fold="1">' +
+        (u && u.email ? '<h2 dir="ltr">' + esc(u.email) + "</h2>" : "") +
+        serverRetryHtml() +
+        (u ? '<button class="bigBtn light" id="retrySignOutBtn" type="button">' +
+          esc(t("signOut")) + "</button>" : "") + "</section>";
+    }
     var nav=bottomNavHtml(normalizeOrgTab());
     /* ورژن 3.75: ورود و خروج در صفحه اصلی همیشه پنل بالایی است. */
-    if(orgTab==="clock") return orgPanelsHtml() + myInvitesHtml() + nav;
-    return myInvitesHtml() + orgPanelsHtml() + (orgTab==="invites"?inviteMembersHtml():"") + nav;
+    var retryBanner = serverCheckFailed ? serverRetryHtml() : "";
+    if(orgTab==="clock") return retryBanner + orgPanelsHtml() + myInvitesHtml() + nav;
+    return retryBanner + myInvitesHtml() + orgPanelsHtml() + (orgTab==="invites"?inviteMembersHtml():"") + nav;
   }
 
   function selectedOrg(){ return spaces && (spaces.orgs||[]).find(function(o){return o.id===selectedOrgId;}); }
@@ -4445,6 +4459,38 @@
     mapPickerBusy=!!on;
     if(typeof syncGlobalLoading==="function") syncGlobalLoading();
   }
+  /* Phone Back closes the top map modal instead of leaving the
+     app. Each modal pushes one history entry; closing it from
+     the screen pops that entry and the resulting popstate is
+     ignored so a parent modal underneath stays open. */
+  var mapModalStack=[],mapModalIgnorePop=0,mapModalPopBound=false;
+  function registerMapModalHistory(close){
+    var entry={close:close,closed:false,pushed:false};
+    mapModalStack.push(entry);
+    if(!mapModalPopBound){
+      mapModalPopBound=true;
+      window.addEventListener("popstate",function(){
+        if(mapModalIgnorePop>0){mapModalIgnorePop--;return;}
+        var top=mapModalStack[mapModalStack.length-1];
+        if(top&&!top.closed)top.close(true);
+      });
+    }
+    try{
+      history.pushState({wgMapModal:1},"",location.href);
+      entry.pushed=true;
+    }catch(e){}
+    return function(fromPop){
+      if(entry.closed)return;
+      entry.closed=true;
+      var i=mapModalStack.indexOf(entry);
+      if(i>=0)mapModalStack.splice(i,1);
+      if(entry.pushed&&!fromPop){
+        mapModalIgnorePop++;
+        try{history.back();}
+        catch(e){mapModalIgnorePop--;}
+      }
+    };
+  }
   function loadMapRuntime(){
     if(window.MapHelpers&&window.HatchMaps) return Promise.resolve();
     if(mapRuntimePromise) return mapRuntimePromise;
@@ -5607,13 +5653,17 @@
         }
       }
     }
-    function cleanup(){
+    var releaseHistory=registerMapModalHistory(function(fromPop){
+      cleanup(fromPop);});
+    function cleanup(fromPop){
       if(state.closed)return;
-      closeGoogleWeb(false);
-      state.closed=true; searchSeq++; state.locateSeq++; state.importSeq++; state.locating=false; placeLabels.destroy();
+      state.closed=true;
+      try{closeGoogleWeb(false);}catch(e){}
+      searchSeq++; state.locateSeq++; state.importSeq++; state.locating=false;
+      try{placeLabels.destroy();}catch(e){}
       if(searchTimer)clearTimeout(searchTimer);
-      if(searchController)searchController.abort();
-      if(state.map&&state.map.destroy)state.map.destroy();
+      if(searchController)try{searchController.abort();}catch(e){}
+      try{if(state.map&&state.map.destroy)state.map.destroy();}catch(e){}
       state.map=null; state.nativeMap=null;
       document.removeEventListener("keydown",onKey,true);
       if(navigator.keyboard&&navigator.keyboard.removeEventListener)
@@ -5624,7 +5674,8 @@
       document.body.classList.remove("branchMapOpen");
       branchMapPicker=null;
       setMapPickerBusy(false);
-      if(openBtn)openBtn.focus();
+      releaseHistory(fromPop===true);
+      if(openBtn)try{openBtn.focus();}catch(e){}
     }
     function onKey(e){
       if(e.key==="Escape"){
@@ -5641,8 +5692,8 @@
         closeSuggestions();
       if(e.target===wrap)cleanup();
     });
-    wrap.querySelector(".branchMapClose").onclick=cleanup;
-    wrap.querySelector(".branchMapCancel").onclick=cleanup;
+    wrap.querySelector(".branchMapClose").onclick=function(){cleanup(false);};
+    wrap.querySelector(".branchMapCancel").onclick=function(){cleanup(false);};
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-map-zoom]"),
       function(btn){btn.onclick=function(){
         state.touched=true;
@@ -6024,8 +6075,13 @@
         searchInput.focus();showMsg(t("mapPasteClipboardDenied"));
       });
     };
-    function closeGoogleWeb(restoreFocus){
+    function closeGoogleWeb(restoreFocus,fromPop){
       if(!state.googleWeb)return;
+      if(state.googleReleaseHistory){
+        var releaseGoogle=state.googleReleaseHistory;
+        state.googleReleaseHistory=null;
+        releaseGoogle(fromPop===true);
+      }
       var frame=state.googleWeb.querySelector("iframe");
       if(frame)frame.src="about:blank";
       if(state.googleWeb.parentNode)
@@ -6075,6 +6131,7 @@
         '</div></div>';
       wrap.appendChild(overlay);
       state.googleWeb=overlay;
+      state.googleReleaseHistory=registerMapModalHistory(function(fromPop){closeGoogleWeb(true,fromPop);});
       var frame=overlay.querySelector(".branchMapGoogleFrame");
       var googleInput=overlay.querySelector(".branchMapGoogleSearch input");
       var useBtn=overlay.querySelector(".branchMapGoogleUse");
@@ -6557,18 +6614,25 @@
       }else radiusCircle.hidden=true;
       labels.render();
     }
-    function cleanup(){
+    var releaseHistory=registerMapModalHistory(function(fromPop){
+      cleanup(fromPop);});
+    function cleanup(fromPop){
       if(state.closed)return;
-      closeGoogleWeb(false);
-      state.closed=true;labels.destroy();
-      if(state.map&&state.map.destroy)state.map.destroy();
+      /* No closeGoogleWeb here: that helper lives inside the
+         branch picker only. Calling it from this shared view
+         threw before the modal was removed, so X, Close,
+         backdrop and Escape all appeared dead. */
+      state.closed=true;
+      try{labels.destroy();}catch(e){}
+      try{if(state.map&&state.map.destroy)state.map.destroy();}catch(e){}
       state.map=null;state.nativeMap=null;
       document.removeEventListener("keydown",onKey,true);
       window.removeEventListener("resize",positionBranch);
       if(wrap.parentNode)wrap.parentNode.removeChild(wrap);
       document.body.classList.remove("branchMapOpen");
       branchMapPicker=null;setMapPickerBusy(false);
-      if(openBtn)openBtn.focus();
+      releaseHistory(fromPop===true);
+      if(openBtn)try{openBtn.focus();}catch(e){}
     }
     function onKey(e){
       if(e.key==="Escape"){e.preventDefault();cleanup();}
@@ -6577,8 +6641,8 @@
     window.addEventListener("resize",positionBranch);
     wrap.addEventListener("click",function(e){
       if(e.target===wrap)cleanup();});
-    wrap.querySelector(".branchMapClose").onclick=cleanup;
-    wrap.querySelector(".branchMapCancel").onclick=cleanup;
+    wrap.querySelector(".branchMapClose").onclick=function(){cleanup(false);};
+    wrap.querySelector(".branchMapCancel").onclick=function(){cleanup(false);};
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-map-zoom]"),
       function(btn){btn.onclick=function(){
         var next=Math.max(3,Math.min(19,state.zoom+
@@ -7135,6 +7199,10 @@
       serverRetryAttempt = 0;
       if (serverRetryTimer) { clearTimeout(serverRetryTimer); serverRetryTimer = null; }
       checkServerAndLoad({background:true});
+    };
+    if ((b = document.getElementById("retrySignOutBtn"))) b.onclick = function () {
+      clearServerRetry(); serverCheckFailed = false; spaces = null;
+      WGSupa.signOut().catch(function () {}).then(render);
     };
     Array.prototype.forEach.call(document.querySelectorAll("[data-clock-photo]"),function(btn){
       btn.onclick=function(){
@@ -8606,7 +8674,12 @@
     if (updateReloading || document.hidden) return Promise.resolve();
     if (passwordRecovery || clockPhotoPreview || clockBusy || saleBusy || payItemBusy ||
         manualClockBusy) return Promise.resolve();
-    return fetch("app.js?wg-check=" + Date.now(), { cache: "no-store" })
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 10000) : null;
+    return fetch("app.js?wg-check=" + Date.now(),
+        { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (timer) clearTimeout(timer); return r; },
+        function (e) { if (timer) clearTimeout(timer); throw e; })
       .then(function (r) { return r && r.ok ? r.text() : ""; })
       .then(function (text) {
         var m = String(text || "").match(
@@ -8617,6 +8690,9 @@
            A stale localized label must never cause a reload loop that
            leaves a signed-in user on the blank server-check screen. */
         if (!m || !versionIsNewer(m[1], currentAppVersion())) return;
+        /* Never reload into a failed/empty startup; the next check
+           after recovery applies the update with content preserved. */
+        if (serverCheckFailed || (WGSupa.user() && !spaces)) return;
         updateReloading = true;
         snapshotUpdateState();
         if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
@@ -8629,19 +8705,23 @@
   }
   if (navigator.serviceWorker)
     navigator.serviceWorker.addEventListener("controllerchange", snapshotUpdateState);
-  setInterval(function () { checkAccountGuard(); checkAppVersion(); }, 30000);
+  function resumeServerRetry() {
+    if (!serverCheckFailed || serverCheckBusy || passwordRecovery) return;
+    if (serverRetryTimer) { clearTimeout(serverRetryTimer); serverRetryTimer = null; }
+    checkServerAndLoad({background:true});
+  }
+  setInterval(function () {
+    checkAccountGuard(); checkAppVersion();
+    /* iOS may suspend/kill retry timers in the background; the
+       periodic check is the recovery path, with no attempt cap. */
+    if (serverCheckFailed && !serverRetryTimer) resumeServerRetry();
+  }, 30000);
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) { checkAccountGuard(); checkAppVersion(); }
+    if (!document.hidden) { checkAccountGuard(); checkAppVersion(); resumeServerRetry(); }
   });
-  window.addEventListener("online", function(){
-    if (!spaces && serverCheckFailed) {
-      serverRetryAttempt = 0; checkServerAndLoad({background:true});
-    }
-  });
+  window.addEventListener("online", resumeServerRetry);
   window.addEventListener("focus", function(){ checkAccountGuard(); checkAppVersion();
-    if (!spaces && serverCheckFailed && serverRetryAttempt >= 5) {
-      serverRetryAttempt = 0; checkServerAndLoad({background:true});
-    }
+    resumeServerRetry();
     /* ورژن 2.45: invite permission changed in settings (or a
        per-person exception) shows/hides دعوت‌ها on return to the
        portal, without reopening the app. Skip while typing. */
@@ -8649,18 +8729,20 @@
     if(spaces && WGSupa.user() && !(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)) &&
        Date.now()-lastFocusLoad>30000){ lastFocusLoad=Date.now(); loadSpaces(); }
   });
-  window.addEventListener("pageshow", function(){ checkAccountGuard(); checkAppVersion(); });
+  window.addEventListener("pageshow", function(){ checkAccountGuard(); checkAppVersion(); resumeServerRetry(); });
   window.addEventListener("wg-account-blocked", function () { passwordRecovery = false; forgotPassword = false; resetBusy = false; enterBlockedAccount(); });
   window.addEventListener("wg-account-deleted", function () { forceSignOut("deleted"); });
   function scheduleServerRetry() {
-    if (serverRetryTimer || spaces || passwordRecovery ||
-        serverRetryAttempt >= 5) return;
-    var delays = [3000, 6000, 12000, 24000, 48000];
-    var delay = delays[serverRetryAttempt++];
+    if (serverRetryTimer || passwordRecovery || !serverCheckFailed) return;
+    /* No attempt cap: a temporary iPhone/Supabase failure must keep
+       recovering in the background. Backoff caps at one minute. */
+    var delays = [2000, 5000, 10000, 20000, 30000, 60000];
+    var delay = delays[Math.min(serverRetryAttempt++, delays.length - 1)];
     serverRetryTimer = setTimeout(function () {
       serverRetryTimer = null;
-      if (!spaces && serverCheckFailed)
+      if (serverCheckFailed && !document.hidden)
         checkServerAndLoad({background:true});
+      else if (serverCheckFailed) scheduleServerRetry();
     }, delay);
   }
   function clearServerRetry() {
@@ -8673,14 +8755,24 @@
     if (serverCheckBusy) return Promise.resolve(null);
     serverCheckBusy = true;
     var background = !!(options && options.background);
+    /* Signed-in startup goes straight to the real data load. The
+       extra health + tables probes were sequential gates: a slow
+       Supabase auth-settings response (measured ~15s cold, at the
+       request abort limit) failed startup before any content load. */
+    if (WGSupa.user() && !passwordRecovery) {
+      return Promise.resolve(loadSpaces()).then(function (v) {
+        serverCheckBusy = false; return v;
+      }, function (e) { serverCheckBusy = false; throw e; });
+    }
     var doneFullLoading = background ? null : beginFullLoading();
-    if (!background) serverCheckFailed = false;
+    if (!background && !spaces) serverCheckFailed = false;
     statusKey = "checking"; status = t(statusKey); render();
     return WGSupa.health().then(function () { return WGSupa.tablesReady(); })
       .then(function (ready) {
         if (!ready) {
-          spaces = null; serverCheckFailed = true;
+          serverCheckFailed = true;
           statusKey = "tablesMissing"; status = t(statusKey); render();
+          scheduleServerRetry();
           return null;
         }
         clearServerRetry();
@@ -8697,7 +8789,8 @@
           if (WGSupa.user()) return WGSupa.signOut().catch(function(){}).then(render);
           render(); return null;
         }
-        spaces = null; serverCheckFailed = true;
+        /* Preserve any existing content/session/form state. */
+        serverCheckFailed = true;
         statusKey = ""; status = friendly(e); render();
         scheduleServerRetry();
         if (WGSupa.user()) checkAccountGuard();
@@ -8715,7 +8808,9 @@
   function loadSpaces() {
     var hadSpaces = !!spaces;
     var doneFullLoading = (!hadSpaces && WGSupa.user() && !passwordRecovery) ? beginFullLoading() : null;
-    if (!hadSpaces) serverCheckFailed = false;
+    /* Keep serverCheckFailed during a background retry so the
+       shell/content stays visible with the small wallet overlay;
+       only the first attempt uses the full-load wallet. */
     loadUserPrefs();
     var u = WGSupa.user(); if (!u) { spaces = null; render(); return Promise.resolve(); }
     if (passwordRecovery) { render(); return Promise.resolve(); }
@@ -8797,12 +8892,16 @@
           if (WGSupa.user()) return WGSupa.signOut().catch(function(){}).then(render);
           render(); return;
         }
-        if (!hadSpaces) {
-          spaces = null; serverCheckFailed = true;
+        if (!hadSpaces && !spaces) {
+          serverCheckFailed = true;
           statusKey = ""; status = friendly(e); render();
           scheduleServerRetry(); return;
         }
-        msgSeq++;msg = friendly(e); msgErr = true; render();
+        /* Existing or newly loaded content stays on screen; only a
+           small in-place retry note is added above it. */
+        serverCheckFailed = true;
+        statusKey = ""; status = friendly(e); render();
+        scheduleServerRetry(); return;
       }).then(function (v) { if (doneFullLoading) doneFullLoading(); return v; },
         function (e) { if (doneFullLoading) doneFullLoading(); throw e; });
   }
