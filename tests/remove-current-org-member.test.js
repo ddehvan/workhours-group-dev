@@ -53,9 +53,9 @@ ok(fs.readFileSync(path.join(root, "index.html"), "utf8")
 ok(fs.readFileSync(path.join(root, "sw.js"), "utf8")
      .includes("workhours-group-v377"), "normal cache");
 ok(fs.readFileSync(path.join(dev, "index.html"), "utf8")
-     .includes("DEV 3.61"), "DEV version");
+     .includes("DEV 3.62"), "DEV version");
 ok(fs.readFileSync(path.join(dev, "sw.js"), "utf8")
-     .includes("workhours-group-dev-v255"), "DEV cache");
+     .includes("workhours-group-dev-v256"), "DEV cache");
 
 // Live-schema guard: uuid memberships only, no parallel tables.
 ok(sql.includes("public.memberships(id uuid, org_id uuid"),"live memberships uuid documented");
