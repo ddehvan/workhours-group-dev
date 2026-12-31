@@ -2810,11 +2810,20 @@
     html+='</details>';
     return html;
   }
+  /* 6.00/DEV 4.08: owner save/delete report through
+     ownerClock.msg, but the tapped button also arms the global
+     actionFeedback busy note with its 30s timeout. Completion
+     must clear that global note/message, or the timeout later
+     adds «از سرور پاسخی نیامد» beside «ذخیره شد». */
+  function ownerClockSetMsg(text,err){
+    ownerClock.msg=text;ownerClock.err=!!err;
+    actionFeedback=null;msg="";msgErr=false;
+  }
   function ownerClockFail(e){
     var raw=String((e&&e.message)||e||"");
-    ownerClock.msg=/owner_clock|owner_save|PGRST202|function.*does not exist/i
-      .test(raw)?oc("setup"):friendly(e);
-    ownerClock.err=true;ownerClock.busy=false;render();
+    ownerClockSetMsg(/owner_clock|owner_save|PGRST202|function.*does not exist/i
+      .test(raw)?oc("setup"):friendly(e),true);
+    ownerClock.busy=false;render();
   }
   function loadOwnerClockOrg(){
     if(!(spaces&&spaces.owner)||!ownerClock.orgId)return;
@@ -2944,14 +2953,15 @@
     if(!(spaces&&spaces.owner)||ownerClock.busy)return;
     var inS=ownerClockReadSide("in"),outS=ownerClockReadSide("out");
     var rec=ownerClockRecord();
-    if(!ownerClock.memberId){ownerClock.msg=oc("needMember");
-      ownerClock.err=true;render();return;}
-    if(!ownerClock.branchId){ownerClock.msg=oc("needBranch");
-      ownerClock.err=true;render();return;}
+    if(!ownerClock.memberId){ownerClockSetMsg(oc("needMember"),true);
+      render();return;}
+    if(!ownerClock.branchId){ownerClockSetMsg(oc("needBranch"),true);
+      render();return;}
     if(!clockValidKey(inS.date)||!/^\d{2}:\d{2}$/.test(inS.time)){
-      ownerClock.msg=oc("needIn");ownerClock.err=true;render();return;}
+      ownerClockSetMsg(oc("needIn"),true);render();return;}
     if(!/^\d{2}:\d{2}$/.test(outS.time)&&
-       !await askConfirm(oc("emptyOut")))return;
+       !await askConfirm(oc("emptyOut"))){
+      actionFeedback=null;render();return;}
     ownerClock.busy=true;ownerClock.msg="";render();
     var tz=ownerClockTz();
     var inWhen=ownerClockWallToUtc(inS.date,inS.time,tz);
@@ -2989,8 +2999,8 @@
           keepOutPhoto):null);
     }).then(function(rows){
       var saved=Array.isArray(rows)?rows[0]:rows;
-      ownerClock.busy=false;ownerClock.msg=oc("saved");
-      ownerClock.err=false;ownerClock.loadedMember="";
+      ownerClock.busy=false;ownerClockSetMsg(oc("saved"),false);
+      ownerClock.loadedMember="";
       ownerClock.recordId="";ownerClockFillFromRecord(null);
       memberFoldOpen.ownerManualClockFold=false;
       render();loadOwnerClockRecords();
@@ -2998,13 +3008,14 @@
   }
   async function deleteOwnerClockPunch(id,kind){
     if(ownerClock.busy)return;
-    if(!await askConfirm(oc(kind==="in"?"deleteInConfirm":"deleteOutConfirm")))return;
+    if(!await askConfirm(oc(kind==="in"?"deleteInConfirm":"deleteOutConfirm"))){
+      actionFeedback=null;render();return;}
     ownerClock.busy=true;ownerClock.msg="";render();
     WGSupa.deleteClockPunch(id,kind).then(function(){
       if(ownerClock.recordId===id){ownerClock.recordId="";
         ownerClockFillFromRecord(null);}
       ownerClock.busy=false;ownerClock.loadedMember="";
-      ownerClock.msg=oc("saved");ownerClock.err=false;
+      ownerClockSetMsg(oc("saved"),false);
       render();loadOwnerClockRecords();
     }).catch(ownerClockFail);
   }
