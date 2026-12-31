@@ -11514,7 +11514,7 @@
     updateRestoreRevealed = false;
     if (typeof syncGlobalLoading === "function") syncGlobalLoading();
     requestAnimationFrame(function () {
-      setTimeout(function () { location.reload(); }, 30);
+      setTimeout(function () { location.replace(location.pathname + "?wg-updated=" + encodeURIComponent(nextVersion)); }, 30);
     });
   }
   function fetchVersionText(path, ctrl) {

@@ -1,5 +1,5 @@
 "use strict";
-/* 5.80/DEV 3.90 Davoud: nested افزودن بخش open, outer بخش‌ها
+/* 5.80/DEV 3.91 Davoud: nested افزودن بخش open, outer بخش‌ها
    closed without closing inner; controls in ورود و خروج must
    not reopen outer. Inner state kept, never forces outer. */
 const fs=require("fs"),path=require("path");
